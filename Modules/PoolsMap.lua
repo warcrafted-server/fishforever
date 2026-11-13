@@ -7,6 +7,10 @@ local ICON = 136245
 local BORDER_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local MERGE_DISTANCE = 20
 local BOUNDS_SLACK = 0.05
+-- Pin scale at the farthest and nearest map zoom: small enough not to cover a
+-- whole zone zoomed out, big and sharp when zoomed in.
+local PIN_SCALE_FAR = 0.55
+local PIN_SCALE_NEAR = 1.25
 local MAX_ATTEMPTS = 5
 local RETRY_DELAY = 3
 
@@ -133,7 +137,7 @@ local function createPinMixin()
             end
 
             if type(self.SetScalingLimits) == "function" then
-                pcall(self.SetScalingLimits, self, 1, 1, 1)
+                pcall(self.SetScalingLimits, self, 1, PIN_SCALE_FAR, PIN_SCALE_NEAR)
             end
         end)
     end
