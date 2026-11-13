@@ -237,6 +237,17 @@ local function showTooltip(self)
         GameTooltip:AddLine(L.TIP_LURE_NONE, palette.textDim[1], palette.textDim[2], palette.textDim[3], true)
     end
 
+    local list = lure and lure:List() or {}
+    if itemID and #list > 1 then
+        GameTooltip:AddLine(L.TIP_LURE_CYCLE, palette.textDim[1], palette.textDim[2], palette.textDim[3], true)
+        for index = 1, #list do
+            local entry = list[index]
+            if entry.itemID ~= itemID then
+                GameTooltip:AddLine(L.TIP_LURE_OTHER:format(itemName(entry.itemID), entry.count), 1, 1, 1, true)
+            end
+        end
+    end
+
     local hasLure, remaining = false, 0
     if lure then
         hasLure, remaining = lure:GetActive()
@@ -296,6 +307,28 @@ local function create()
         if GameTooltip then
             GameTooltip:Hide()
         end
+    end)
+    button:HookScript("OnClick", function(_, mouseButton, down)
+        if mouseButton ~= "RightButton" or down then
+            return
+        end
+        if InCombatLockdown() then
+            ns:Print(L.MSG_NOT_IN_COMBAT)
+            return
+        end
+        local lure = ns.modules.Lure
+        if not lure then
+            return
+        end
+        local itemID = lure:Cycle()
+        if itemID then
+            local list = lure:List()
+            if #list > 1 then
+                local _, bonus = lure:FindBest()
+                ns:Print(L.MSG_LURE_SELECTED:format(itemName(itemID), bonus or 0))
+            end
+        end
+        refresh()
     end)
 
     updateAttributes(true)

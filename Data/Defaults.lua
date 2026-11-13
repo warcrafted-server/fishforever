@@ -99,4 +99,7 @@ ns.charDefaults = {
         escapes = 0,
         items = {},
     },
+    lure = {
+        selected = 0, -- itemID chosen on the lure button; 0 means automatic
+    },
 }

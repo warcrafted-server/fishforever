@@ -16,6 +16,8 @@ local LURES = {
 }
 
 local cachedBest
+local cachedList = {}
+local lastEffective
 local scanned = false
 local lastHasLure = false
 local ticker
@@ -56,7 +58,7 @@ end
 local function scanBags()
     if not (C_Container and type(C_Container.GetContainerNumSlots) == "function"
         and type(C_Container.GetContainerItemInfo) == "function") then
-        return nil
+        return nil, {}
     end
 
     local counts = {}
@@ -85,34 +87,55 @@ local function scanBags()
         end
     end
 
-    local bestID, bestBonus
+    local list = {}
     for itemID, bonus in pairs(LURES) do
         local count = counts[itemID]
         if count and count > 0 then
-            if bestBonus == nil or bonus > bestBonus or (bonus == bestBonus and itemID < bestID) then
-                bestID, bestBonus = itemID, bonus
+            list[#list + 1] = { itemID = itemID, bonus = bonus, count = count }
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.bonus ~= b.bonus then
+            return a.bonus > b.bonus
+        end
+        return a.itemID < b.itemID
+    end)
+    return list[1], list
+end
+
+local function sameResult(a, b)
+    if a == nil or b == nil then
+        return a == b
+    end
+    return a.itemID == b.itemID
+        and a.bonus == b.bonus
+        and a.count == b.count
+end
+
+local function effectiveResult(best, list)
+    local selected = Lure:Selected()
+    if selected then
+        for index = 1, #list do
+            local entry = list[index]
+            if entry.itemID == selected then
+                return entry
             end
         end
     end
-    if not bestID then
-        return nil
-    end
-    return { itemID = bestID, bonus = bestBonus, count = counts[bestID] }
+    return best
 end
 
-local function resultChanged(best)
-    if cachedBest == nil or best == nil then
-        return cachedBest ~= best
-    end
-    return cachedBest.itemID ~= best.itemID
-        or cachedBest.bonus ~= best.bonus
-        or cachedBest.count ~= best.count
+local function resultChanged(effective)
+    return not sameResult(effective, lastEffective)
 end
 
 local function rescan()
-    local best = scanBags()
-    local changed = resultChanged(best)
+    local best, list = scanBags()
     cachedBest = best
+    cachedList = list or {}
+    local effective = effectiveResult(cachedBest, cachedList)
+    local changed = resultChanged(effective)
+    lastEffective = effective
     scanned = true
     if changed then
         notifyChanged()
@@ -174,10 +197,60 @@ function Lure:FindBest()
     if not scanned then
         rescan()
     end
-    if not cachedBest then
+    local effective = effectiveResult(cachedBest, cachedList)
+    if not effective then
         return nil
     end
-    return cachedBest.itemID, cachedBest.bonus, cachedBest.count
+    return effective.itemID, effective.bonus, effective.count
+end
+
+function Lure:List()
+    if not scanned then
+        rescan()
+    end
+    return cachedList or {}
+end
+
+function Lure:Selected()
+    local charDB = ns.charDB
+    local lure = charDB and charDB.lure
+    local selected = lure and lure.selected
+    if type(selected) == "number" and selected > 0 then
+        return selected
+    end
+    return nil
+end
+
+function Lure:Cycle()
+    if not scanned then
+        rescan()
+    end
+    local list = cachedList or {}
+    if #list == 0 then
+        return nil
+    end
+
+    local selected = self:Selected()
+    local index = 1
+    for position = 1, #list do
+        if list[position].itemID == selected then
+            index = position
+            break
+        end
+    end
+    local itemID = list[index % #list + 1].itemID
+
+    local charDB = ns.charDB
+    if charDB and not ns.readOnlyData then
+        if type(charDB.lure) ~= "table" then
+            charDB.lure = {}
+        end
+        charDB.lure.selected = itemID
+    end
+
+    lastEffective = effectiveResult(cachedBest, cachedList)
+    notifyChanged()
+    return itemID
 end
 
 function Lure:GetActive()
