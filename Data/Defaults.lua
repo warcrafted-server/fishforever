@@ -68,6 +68,7 @@ ns.defaults = {
         },
         pools = {
             track = true,
+            showOnMap = true,
         },
         lure = {
             warn = true,

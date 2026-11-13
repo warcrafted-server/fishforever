@@ -144,6 +144,12 @@ local function registerPanel()
 
     addHeader(layout, "OPT_SEC_POOLS")
     addCheckbox(newCategory, "FishForever_PoolsTrack", "track", settings.pools, true, "OPT_POOLS_TRACK", "OPT_POOLS_TRACK_TIP")
+    addCheckbox(newCategory, "FishForever_PoolsMap", "showOnMap", settings.pools, true, "OPT_POOLS_MAP", "OPT_POOLS_MAP_TIP", function()
+        local module = ns.modules and ns.modules.PoolsMap
+        if module and type(module.Refresh) == "function" then
+            module:Refresh()
+        end
+    end)
 
     addHeader(layout, "OPT_SEC_MINIMAP")
     if type(Settings.RegisterProxySetting) == "function" then
