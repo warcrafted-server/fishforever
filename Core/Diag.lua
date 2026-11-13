@@ -653,6 +653,24 @@ local function tick()
     if softName ~= lastSoftName then
         lastSoftName = softName
         appendDebug(timestamp() .. " softinteract.name=" .. safeText(softName))
+        if softName then
+            -- Does the client expose where the soft-interact object (the
+            -- bobber) is? Needed to place fishing pools on the map.
+            local pos = pack(pcall(UnitPosition, "softinteract"))
+            appendDebug(timestamp() .. " softinteract.unitPosition=" .. safeText(pos[1])
+                .. "," .. safeText(pos[2]) .. "," .. safeText(pos[3]) .. "," .. safeText(pos[4]))
+            if type(C_Map) == "table" and type(C_Map.GetBestMapForUnit) == "function"
+                and type(C_Map.GetPlayerMapPosition) == "function" then
+                local mapID = safeCall(C_Map.GetBestMapForUnit, "player")
+                local okPos, mapPos = pcall(C_Map.GetPlayerMapPosition, mapID, "softinteract")
+                local x, y
+                if okPos and type(mapPos) == "table" and type(mapPos.GetXY) == "function" then
+                    x, y = mapPos:GetXY()
+                end
+                appendDebug(timestamp() .. " softinteract.mapPosition=" .. safeText(okPos)
+                    .. "," .. safeText(x) .. "," .. safeText(y))
+            end
+        end
     end
     if softExists ~= lastSoftExists then
         lastSoftExists = softExists
