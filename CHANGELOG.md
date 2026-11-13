@@ -31,7 +31,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Aviso con sonido cuando el cebo se acaba en modo pesca, con la tecla para poner otro.
 - `/ff diag` incluye los objetos de las bolsas y el cebo de la caña.
 
-## [0.2.0] - 2026-11-14
+## [0.2.0] - 2026-11-13
 
 ### Añadido
 
