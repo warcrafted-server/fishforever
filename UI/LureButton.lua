@@ -1,5 +1,10 @@
 local ADDON, ns = ...
 
+ns.UI = ns.UI or {}
+
+local LureButton = {}
+ns.UI.LureButton = LureButton
+
 local BUTTON_NAME = "FishForeverLureButton"
 local BINDING = "CLICK " .. BUTTON_NAME .. ":LeftButton"
 local MAIN_HAND = 16
@@ -14,6 +19,7 @@ _G["BINDING_NAME_" .. BINDING] = L.BINDING_LURE
 local button, icon, timerText, countText
 local appliedItemID
 local pendingUpdate = false
+local pendingVisibility
 local glowing = false
 
 local function isSecret(value)
@@ -294,6 +300,7 @@ local function create()
 
     updateAttributes(true)
     refresh()
+    LureButton:ApplyVisibility()
     return true
 end
 
@@ -304,6 +311,26 @@ local function setup()
     if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
         C_Timer.After(0, setup)
     end
+end
+
+local function setVisible(show)
+    if not button then
+        return false
+    end
+    if InCombatLockdown() then
+        pendingVisibility = show
+        return false
+    end
+    pendingVisibility = nil
+    button:SetShown(show)
+    return true
+end
+
+function LureButton:ApplyVisibility()
+    local settings = ns.db and ns.db.settings
+    local lureSettings = settings and settings.lure
+    local show = lureSettings and lureSettings.button == true or false
+    return setVisible(show)
 end
 
 function ns.LureChanged()
@@ -340,6 +367,11 @@ ns:RegisterEvent("PLAYER_LOGIN", setup)
 ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
     if pendingUpdate then
         updateAttributes(true)
+    end
+    if pendingVisibility ~= nil then
+        local show = pendingVisibility
+        pendingVisibility = nil
+        setVisible(show)
     end
 end)
 
