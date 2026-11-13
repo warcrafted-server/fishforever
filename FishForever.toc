@@ -25,6 +25,7 @@ Core/SavedVars.lua
 Modules/Recorder.lua
 Modules/ZoneStats.lua
 Modules/Pools.lua
+UI/PoolPin.xml
 Modules/PoolsMap.lua
 Modules/Session.lua
 Modules/Lure.lua

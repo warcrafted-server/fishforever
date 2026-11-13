@@ -2,21 +2,18 @@ local ADDON, ns = ...
 
 local PoolsMap = ns:NewModule("PoolsMap")
 
-local PIN_SIZE = 22
-local REFRESH_INTERVAL = 0.25
+local TEMPLATE = "FishForeverPoolPinTemplate"
 local ICON = 136245
 local BORDER_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local MERGE_DISTANCE = 20
+local BOUNDS_SLACK = 0.05
+local MAX_ATTEMPTS = 5
+local RETRY_DELAY = 3
 
 local L = ns.L
 
 local status = "pending"
-local hooked = false
-local helper
-local pins = {}
-local pinCanvas
-local lastMapID
-local elapsed = 0
+local provider
 
 local function fail(name)
     status = name
@@ -31,33 +28,10 @@ local function isSecret(value)
     return ok and secret == true
 end
 
-local function validCanvas(canvas)
-    return canvas ~= nil
-        and type(canvas.GetWidth) == "function"
-        and type(canvas.GetHeight) == "function"
-end
-
-local function getCanvas()
-    local wmf = _G.WorldMapFrame
-    local scroll = wmf and wmf.ScrollContainer
-    if not scroll then
-        return nil
-    end
-    local child = scroll.Child
-    if validCanvas(child) then
-        return child
-    end
-    if validCanvas(scroll) then
-        return scroll
-    end
-    return nil
-end
-
-local function hideAll()
-    for index = 1, #pins do
-        pins[index]:Hide()
-        pins[index].entry = nil
-    end
+local function optionEnabled()
+    local settings = ns.db and ns.db.settings
+    local pools = settings and settings.pools
+    return not (pools and pools.showOnMap == false)
 end
 
 local function buildEntries(mapID)
@@ -131,231 +105,267 @@ local function showTooltip(pin)
     GameTooltip:Show()
 end
 
-local function createPin(canvas)
-    local pin = CreateFrame("Frame", nil, canvas)
-    pin:SetSize(PIN_SIZE, PIN_SIZE)
-    pin:EnableMouse(true)
+local function createPinMixin()
+    if _G.FishForeverPoolPinMixin then
+        return true
+    end
+    local ok, mixin = pcall(CreateFromMixins, MapCanvasPinMixin)
+    if not ok or not mixin then
+        return false
+    end
+    _G.FishForeverPoolPinMixin = mixin
 
-    local icon = pin:CreateTexture(nil, "ARTWORK")
-    icon:SetPoint("TOPLEFT", 1, -1)
-    icon:SetPoint("BOTTOMRIGHT", -1, 1)
-    icon:SetTexture(ICON)
+    function mixin:OnLoad()
+        pcall(function()
+            self.icon = self:CreateTexture(nil, "ARTWORK")
+            self.icon:SetAllPoints(self)
+            self.icon:SetTexture(ICON)
 
-    local border = pin:CreateTexture(nil, "OVERLAY")
-    border:SetAllPoints(pin)
-    if type(border.SetAtlas) == "function" then
-        local ok = pcall(border.SetAtlas, border, BORDER_ATLAS)
-        if not ok then
-            border:Hide()
-        end
-    else
-        border:Hide()
+            self.border = self:CreateTexture(nil, "OVERLAY")
+            self.border:SetAllPoints(self)
+            if type(self.border.SetAtlas) == "function" then
+                local okAtlas = pcall(self.border.SetAtlas, self.border, BORDER_ATLAS)
+                if not okAtlas then
+                    self.border:Hide()
+                end
+            else
+                self.border:Hide()
+            end
+
+            if type(self.SetScalingLimits) == "function" then
+                pcall(self.SetScalingLimits, self, 1, 1, 1)
+            end
+        end)
     end
 
-    pin:SetScript("OnEnter", function(self)
+    function mixin:OnAcquired(entry, x, y)
+        pcall(function()
+            self.entry = entry
+            if type(self.UseFrameLevelType) == "function" then
+                pcall(self.UseFrameLevelType, self, "PIN_FRAME_LEVEL_AREA_POI")
+            end
+            if type(self.SetPosition) == "function" then
+                pcall(self.SetPosition, self, x, y)
+            end
+        end)
+    end
+
+    function mixin:OnReleased()
+        self.entry = nil
+    end
+
+    function mixin:OnMouseEnter()
         pcall(showTooltip, self)
-    end)
-    pin:SetScript("OnLeave", function()
+    end
+
+    function mixin:OnMouseLeave()
         if GameTooltip then
             pcall(GameTooltip.Hide, GameTooltip)
         end
-    end)
-    pin:Hide()
-    return pin
-end
-
-local function redraw(mapID)
-    local canvas = getCanvas()
-    if not canvas then
-        hideAll()
-        return false
-    end
-    local width = canvas:GetWidth()
-    local height = canvas:GetHeight()
-    if type(width) ~= "number" or type(height) ~= "number" or width <= 0 or height <= 0 then
-        hideAll()
-        return false
     end
 
-    local scale = 1
-    if type(canvas.GetScale) == "function" then
-        local ok, value = pcall(canvas.GetScale, canvas)
-        if ok and type(value) == "number" and value > 0 then
-            scale = 1 / value
-        end
-    end
-    local level = 1
-    if type(canvas.GetFrameLevel) == "function" then
-        local ok, value = pcall(canvas.GetFrameLevel, canvas)
-        if ok and type(value) == "number" then
-            level = value + 10
-        end
-    end
-
-    if pinCanvas ~= canvas then
-        for index = 1, #pins do
-            pcall(pins[index].SetParent, pins[index], canvas)
-        end
-        pinCanvas = canvas
-    end
-
-    local entries = buildEntries(mapID)
-    for index = 1, #entries do
-        local entry = entries[index]
-        local pin = pins[index]
-        if not pin then
-            pin = createPin(canvas)
-            pins[index] = pin
-        end
-        pin.entry = entry
-        pin:SetFrameLevel(level)
-        pin:SetScale(scale)
-        pin:ClearAllPoints()
-        pin:SetPoint("CENTER", canvas, "TOPLEFT", (entry.x / 1000) * width, -(entry.y / 1000) * height)
-        pin:Show()
-    end
-    for index = #entries + 1, #pins do
-        pins[index]:Hide()
-        pins[index].entry = nil
-    end
     return true
 end
 
-local function mapVisible()
-    local wmf = _G.WorldMapFrame
-    if not wmf or type(wmf.IsShown) ~= "function" then
+local function collectMapIDs()
+    local seen, list = {}, {}
+    local poolsDB = ns.PoolsDB
+    if type(poolsDB) == "table" then
+        for mapID in pairs(poolsDB) do
+            local id = tonumber(mapID)
+            if id and not seen[id] then
+                seen[id] = true
+                list[#list + 1] = id
+            end
+        end
+    end
+    local db = ns.db
+    local pools = db and db.finds and db.finds.pools
+    if type(pools) == "table" then
+        for _, entry in pairs(pools) do
+            local id = type(entry) == "table" and tonumber(entry.mapID) or nil
+            if id and not seen[id] then
+                seen[id] = true
+                list[#list + 1] = id
+            end
+        end
+    end
+    return list
+end
+
+local function isLargerMap(mapID)
+    if not (C_Map and type(C_Map.GetMapInfo) == "function") then
         return false
     end
-    local ok, shown = pcall(wmf.IsShown, wmf)
-    return ok and shown == true
+    local ok, info = pcall(C_Map.GetMapInfo, mapID)
+    if not ok or type(info) ~= "table" then
+        return false
+    end
+    local continent = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
+    local world = (Enum and Enum.UIMapType and Enum.UIMapType.World) or 1
+    return info.mapType == continent or info.mapType == world
 end
 
-local function optionEnabled()
-    local settings = ns.db and ns.db.settings
-    local pools = settings and settings.pools
-    return not (pools and pools.showOnMap == false)
-end
-
-local function currentMap()
-    local wmf = _G.WorldMapFrame
-    if not wmf or type(wmf.GetMapID) ~= "function" then
+local function project(poolMapID, x, y, targetMapID)
+    if not (C_Map and type(C_Map.GetWorldPosFromMapPos) == "function"
+        and type(C_Map.GetMapPosFromWorldPos) == "function") then
         return nil
     end
-    local ok, mapID = pcall(wmf.GetMapID, wmf)
-    if ok and type(mapID) == "number" and not isSecret(mapID) then
-        return mapID
+
+    local mapPosition
+    if type(CreateVector2D) == "function" then
+        local okVector, vector = pcall(CreateVector2D, x / 1000, y / 1000)
+        if okVector then
+            mapPosition = vector
+        end
     end
-    return nil
+    if not mapPosition then
+        mapPosition = { x = x / 1000, y = y / 1000 }
+    end
+
+    local okWorld, continentID, worldPos = pcall(C_Map.GetWorldPosFromMapPos, poolMapID, mapPosition)
+    if not okWorld or not continentID or not worldPos then
+        return nil
+    end
+
+    local okMap, first, second = pcall(C_Map.GetMapPosFromWorldPos, continentID, worldPos, targetMapID)
+    if not okMap then
+        return nil
+    end
+
+    local mx, my
+    if type(first) == "number" and type(second) == "number" then
+        mx, my = first, second
+    else
+        local projected
+        if type(second) == "table" then
+            projected = second
+        elseif type(first) == "table" then
+            projected = first
+        end
+        if projected then
+            mx, my = projected.x, projected.y
+            if (not mx or not my) and type(projected.GetXY) == "function" then
+                local okXY, px, py = pcall(projected.GetXY, projected)
+                if okXY then
+                    mx, my = px, py
+                end
+            end
+        end
+    end
+    if type(mx) ~= "number" or type(my) ~= "number" then
+        return nil
+    end
+    if mx < -BOUNDS_SLACK or mx > 1 + BOUNDS_SLACK or my < -BOUNDS_SLACK or my > 1 + BOUNDS_SLACK then
+        return nil
+    end
+    return mx, my
 end
 
-local function refreshNow()
-    if not mapVisible() then
-        hideAll()
-        lastMapID = nil
+local function refreshProvider(self)
+    local map = self:GetMap()
+    if not map then
         return
     end
+    pcall(map.RemoveAllPinsByTemplate, map, TEMPLATE)
     if not optionEnabled() then
-        hideAll()
-        lastMapID = nil
         return
     end
-    local mapID = currentMap()
-    if not mapID then
-        hideAll()
+
+    local currentMapID = map:GetMapID()
+    if type(currentMapID) ~= "number" or isSecret(currentMapID) then
         return
     end
-    lastMapID = redraw(mapID) and mapID or nil
+
+    local direct = buildEntries(currentMapID)
+    for index = 1, #direct do
+        local entry = direct[index]
+        pcall(map.AcquirePin, map, TEMPLATE, entry, entry.x / 1000, entry.y / 1000)
+    end
+
+    if not isLargerMap(currentMapID) then
+        return
+    end
+
+    local mapIDs = collectMapIDs()
+    for index = 1, #mapIDs do
+        local poolMapID = mapIDs[index]
+        if poolMapID ~= currentMapID then
+            local entries = buildEntries(poolMapID)
+            for entryIndex = 1, #entries do
+                local entry = entries[entryIndex]
+                local px, py = project(poolMapID, entry.x, entry.y, currentMapID)
+                if px and py then
+                    pcall(map.AcquirePin, map, TEMPLATE, entry, px, py)
+                end
+            end
+        end
+    end
 end
 
-local function tick()
-    if not mapVisible() then
-        hideAll()
-        lastMapID = nil
-        return
+local function createProvider()
+    local ok, dp = pcall(CreateFromMixins, MapCanvasDataProviderMixin)
+    if not ok or not dp then
+        return nil
     end
-    if not optionEnabled() then
-        hideAll()
-        lastMapID = nil
-        return
+
+    dp.RemoveAllData = function(self)
+        pcall(function()
+            local map = self:GetMap()
+            if map then
+                pcall(map.RemoveAllPinsByTemplate, map, TEMPLATE)
+            end
+        end)
     end
-    local mapID = currentMap()
-    if not mapID then
-        hideAll()
-        return
+
+    dp.RefreshAllData = function(self)
+        pcall(refreshProvider, self)
     end
-    if mapID ~= lastMapID then
-        lastMapID = redraw(mapID) and mapID or nil
+
+    dp.OnMapChanged = function(self)
+        pcall(self.RefreshAllData, self)
     end
+
+    return dp
 end
 
-local function onUpdate(_, delta)
-    elapsed = elapsed + delta
-    if elapsed < REFRESH_INTERVAL then
-        return
-    end
-    elapsed = elapsed - REFRESH_INTERVAL
-    if status ~= "ok" then
-        return
-    end
-    pcall(tick)
-end
-
-local function init()
+local function registerProvider()
     local wmf = _G.WorldMapFrame
     if not wmf then
         return fail("WorldMapFrame")
     end
-    if type(wmf.GetMapID) ~= "function" then
-        return fail("WorldMapFrame.GetMapID")
+    if type(wmf.AddDataProvider) ~= "function" then
+        return fail("WorldMapFrame.AddDataProvider")
     end
-    if type(wmf.IsShown) ~= "function" then
-        return fail("WorldMapFrame.IsShown")
+    if type(CreateFromMixins) ~= "function" then
+        return fail("CreateFromMixins")
     end
-    if not wmf.ScrollContainer then
-        return fail("WorldMapFrame.ScrollContainer")
+    if type(MapCanvasPinMixin) ~= "table" then
+        return fail("MapCanvasPinMixin")
     end
-    if not getCanvas() then
-        return fail("WorldMapFrame.ScrollContainer.Child")
+    if type(MapCanvasDataProviderMixin) ~= "table" then
+        return fail("MapCanvasDataProviderMixin")
     end
-
-    if not helper then
-        local ok, frame = pcall(CreateFrame, "Frame")
-        if not ok or frame == nil then
-            return fail("CreateFrame")
-        end
-        helper = frame
-        helper:SetScript("OnUpdate", onUpdate)
+    if not createPinMixin() then
+        return fail("MapCanvasPinMixin")
     end
 
-    if not hooked and type(wmf.HookScript) == "function" then
-        hooked = pcall(wmf.HookScript, wmf, "OnShow", function()
-            pcall(PoolsMap.Refresh, PoolsMap)
-        end)
+    local dp = createProvider()
+    if not dp then
+        return fail("MapCanvasDataProviderMixin")
     end
+
+    local ok, result = pcall(wmf.AddDataProvider, wmf, dp)
+    if not ok or result == false then
+        return fail("WorldMapFrame.AddDataProvider")
+    end
+
+    provider = dp
     status = "ok"
     return true
 end
 
--- The world map frame can load after this file, so look for it again a few
--- times before giving up.
-local MAX_ATTEMPTS = 5
-local RETRY_DELAY = 3
-
-local function attempt(count)
-    if status == "ok" then
-        return
-    end
-    local ok = pcall(init)
-    if not ok then
-        status = "init"
-    end
-    if status ~= "ok" and count < MAX_ATTEMPTS
-        and type(C_Timer) == "table" and type(C_Timer.After) == "function" then
-        C_Timer.After(RETRY_DELAY, function()
-            attempt(count + 1)
-        end)
-        return
-    end
+local function logStatus()
     pcall(function()
         local db = ns.db
         if not db or ns.readOnlyData then
@@ -367,15 +377,42 @@ local function attempt(count)
     end)
 end
 
+local function attempt(count)
+    if status == "ok" then
+        return
+    end
+    local ok = pcall(registerProvider)
+    if not ok and status == "pending" then
+        status = "init"
+    end
+    if status ~= "ok" and count < MAX_ATTEMPTS
+        and type(C_Timer) == "table" and type(C_Timer.After) == "function" then
+        C_Timer.After(RETRY_DELAY, function()
+            attempt(count + 1)
+        end)
+        return
+    end
+    logStatus()
+end
+
 function PoolsMap:Status()
     return status
 end
 
 function PoolsMap:Refresh()
-    if status ~= "ok" then
+    if status ~= "ok" or not provider then
         return
     end
-    pcall(refreshNow)
+    pcall(function()
+        local wmf = _G.WorldMapFrame
+        if not wmf or type(wmf.IsShown) ~= "function" then
+            return
+        end
+        local ok, shown = pcall(wmf.IsShown, wmf)
+        if ok and shown then
+            provider:RefreshAllData()
+        end
+    end)
 end
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
