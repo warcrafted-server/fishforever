@@ -24,3 +24,6 @@ AGENTS.md
 .claude/
 .agents/
 .agentrelay/
+
+# Local development copy of the .toc (AddOns\FishForeverDev junction)
+FishForeverDev.toc
