@@ -417,6 +417,16 @@ local function collectMapUI()
             result.methods["WorldMapFrame:" .. method] = type(world[method])
         end
     end
+    result.facingFunction = type(GetPlayerFacing)
+    result.facingNow = type(GetPlayerFacing) == "function" and safeCall(GetPlayerFacing) or nil
+    if type(C_Map) == "table" and type(C_Map.GetMapWorldSize) == "function" then
+        local size = {}
+        for _, id in ipairs({ 1432, 1436, 1437, 1415 }) do
+            local okSize, width, height = pcall(C_Map.GetMapWorldSize, id)
+            size[tostring(id)] = okSize and (safeText(width) .. "x" .. safeText(height)) or "error"
+        end
+        result.mapWorldSize = size
+    end
     local minimap = _G.Minimap
     if type(minimap) == "table" then
         for _, method in ipairs({ "GetZoom", "GetWidth", "GetHeight", "GetPingPosition" }) do
@@ -738,7 +748,9 @@ local function tick()
                     where = safeText(mapID)
                 end
             end
-            appendDebug(timestamp() .. " worldtooltip=" .. safeText(worldTip) .. " at " .. where)
+            local facing = type(GetPlayerFacing) == "function" and safeCall(GetPlayerFacing) or nil
+            appendDebug(timestamp() .. " worldtooltip=" .. safeText(worldTip) .. " at " .. where
+                .. " facing=" .. safeText(facing))
         end
     end
 
