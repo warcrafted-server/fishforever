@@ -6,6 +6,8 @@ La publicación es diaria y escalonada: una novedad probada en el juego por entr
 
 - Panel de opciones (sonido, botín directo, botón, minimapa, avisos).
 - Detectar bancos de peces (ahora solo se guardan los puntos donde se pesca).
+- Capturas del juego para CurseForge (pestaña Images) y los README: botón flotador pescando, botón de cebo, ventana de sesión, panel de opciones, avisos y `/ff zone`.
+- Datos de pesca de Tierras Inhóspitas, Tierras Devastadas, La Garganta de Fuego y las ciudades: no están en la tabla de origen y el asesor dice «sin datos».
 
 ## Media prioridad
 
