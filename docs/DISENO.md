@@ -32,7 +32,7 @@ Aspecto nativo del cliente moderno de WoW Forever, con plantillas y atlas compro
 - Compartición con grupo y hermandad **activada por defecto** y desactivable en Opciones; al desactivarla deja de enviar.
 - Aviso la primera vez y tras actualizaciones relevantes, con botones *Entendido* / *Opciones*.
 - Mensajes de addon con prefijo propio (API exacta pendiente de verificar en el cliente).
-- **Comunidad:** el addon no envía nada a internet. Genera una cadena exportable que el jugador pega en un formulario web de Warcrafted; una GitHub Action programada valida, agrega y publica los datos en el addon `FishForever_Data`. Un banco nuevo solo entra si lo reportan varios jugadores distintos.
+- **Comunidad:** el addon no envía nada a internet. Genera una cadena exportable que el jugador pega en un formulario web de Warcrafted; una GitHub Action programada valida, agrega y publica los datos en el propio FishForever como una actualización más (sin addon de datos aparte). Un banco nuevo solo entra si lo reportan varios jugadores distintos.
 - Cada hallazgo se marca como compartido al exportar; hay contador de pendientes.
 - **Recordatorio** (Compartir / Más tarde / No preguntar más) por N capturas sin compartir (150), X días (14) o bancos nuevos. Nunca en combate ni pescando; máximo una vez al día; umbrales configurables.
 
@@ -63,7 +63,7 @@ Desde la 0.1.0 incluyen `schemaVersion`, la estructura de hallazgos y la de cons
 - Group and guild sharing **on by default**, can be turned off in Options; once off, nothing is sent.
 - Notice on first run and after relevant updates, with *Got it* / *Options* buttons.
 - Addon messages with a custom prefix (exact API to be verified in the client).
-- **Community:** the addon never sends anything to the internet. It generates an exportable string the player pastes into a Warcrafted web form; a scheduled GitHub Action validates, aggregates and publishes the data in the `FishForever_Data` addon. A new pool is only accepted once several different players report it.
+- **Community:** the addon never sends anything to the internet. It generates an exportable string the player pastes into a Warcrafted web form; a scheduled GitHub Action validates, aggregates and publishes the data in FishForever itself as one more update (no separate data addon). A new pool is only accepted once several different players report it.
 - Each find is marked as shared on export; a pending counter is shown.
 - **Reminder** (Share / Later / Don't ask again) after N unshared catches (150), X days (14) or new pools. Never in combat or while fishing; at most once a day; thresholds configurable.
 
