@@ -20,6 +20,7 @@ Core/Log.lua
 Core/Slash.lua
 Data/Defaults.lua
 Data/Zones.lua
+Data/PoolsDB.lua
 Core/SavedVars.lua
 Modules/Recorder.lua
 Modules/Pools.lua

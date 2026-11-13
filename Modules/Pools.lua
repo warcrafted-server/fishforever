@@ -238,6 +238,19 @@ function Pools:InMap(mapID)
     return list
 end
 
+-- Pools that ship with the addon for a map, sorted by name and position.
+function Pools:Known(mapID)
+    local list = {}
+    local byMap = ns.PoolsDB and ns.PoolsDB[mapID]
+    if type(byMap) ~= "table" then
+        return list
+    end
+    for index = 1, #byMap do
+        list[#list + 1] = byMap[index]
+    end
+    return list
+end
+
 function Pools:Count()
     return #self:All()
 end
@@ -246,24 +259,31 @@ ns:RegisterEvent("PLAYER_LOGIN", startPolling)
 
 ns:RegisterSlashCommand("pools", function()
     local total = Pools:Count()
-    if total == 0 then
+    local mapID = currentMapID()
+    local known = mapID and Pools:Known(mapID) or {}
+
+    if total == 0 and #known == 0 then
         ns:Print(ns.L.POOLS_NONE)
         return
     end
-    ns:Print(ns.L.POOLS_TOTAL:format(total))
-
-    local mapID = currentMapID()
-    if not mapID then
-        return
+    if total > 0 then
+        ns:Print(ns.L.POOLS_TOTAL:format(total))
+        local list = mapID and Pools:InMap(mapID) or {}
+        for index = 1, math.min(#list, 8) do
+            local entry = list[index]
+            ns:Print(ns.L.POOLS_ENTRY:format(
+                entry.name or "?",
+                (entry.x or 0) / 10,
+                (entry.y or 0) / 10,
+                entry.seen or 0
+            ))
+        end
     end
-    local list = Pools:InMap(mapID)
-    for index = 1, math.min(#list, 8) do
-        local entry = list[index]
-        ns:Print(ns.L.POOLS_ENTRY:format(
-            entry.name or "?",
-            (entry.x or 0) / 10,
-            (entry.y or 0) / 10,
-            entry.seen or 0
-        ))
+    if #known > 0 then
+        ns:Print(ns.L.POOLS_KNOWN:format(#known))
+        for index = 1, math.min(#known, 8) do
+            local entry = known[index]
+            ns:Print(ns.L.POOLS_ENTRY_KNOWN:format(entry.name or "?", (entry.x or 0) / 10, (entry.y or 0) / 10))
+        end
     end
 end, "SLASH_HELP_POOLS")
