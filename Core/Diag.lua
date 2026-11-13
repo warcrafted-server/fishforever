@@ -130,6 +130,7 @@ local LOOT_INFO_FIELDS = {
 local debugFrame
 local ticker
 local lastSoftName, lastSoftExists, lastChannelName, lastChannelSpell
+local lastWorldTooltip
 
 local function pack(...)
     return { n = select("#", ...), ... }
@@ -656,6 +657,33 @@ local function tick()
     if softExists ~= lastSoftExists then
         lastSoftExists = softExists
         appendDebug(timestamp() .. " softinteract.exists=" .. safeText(softExists))
+    end
+
+    -- Fishing pools are not soft-interact targets; their name only shows in
+    -- the world tooltip on mouseover, so log it with the player position.
+    local worldTip
+    local tooltip = _G.GameTooltip
+    if tooltip and tooltip:IsShown() and not safeCall(UnitExists, "mouseover") then
+        local line = _G.GameTooltipTextLeft1
+        worldTip = line and safeCall(line.GetText, line)
+    end
+    if worldTip ~= lastWorldTooltip then
+        lastWorldTooltip = worldTip
+        if worldTip then
+            local where = "?"
+            if type(C_Map) == "table" and type(C_Map.GetBestMapForUnit) == "function" then
+                local mapID = safeCall(C_Map.GetBestMapForUnit, "player")
+                local pos = mapID and type(C_Map.GetPlayerMapPosition) == "function"
+                    and safeCall(C_Map.GetPlayerMapPosition, mapID, "player")
+                if pos and type(pos.GetXY) == "function" then
+                    local x, y = pos:GetXY()
+                    where = safeText(mapID) .. string.format(" %.3f,%.3f", x or 0, y or 0)
+                else
+                    where = safeText(mapID)
+                end
+            end
+            appendDebug(timestamp() .. " worldtooltip=" .. safeText(worldTip) .. " at " .. where)
+        end
     end
 
     local channelName, channelSpell
