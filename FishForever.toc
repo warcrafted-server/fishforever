@@ -22,6 +22,7 @@ Data/Defaults.lua
 Data/Zones.lua
 Core/SavedVars.lua
 Modules/Recorder.lua
+Modules/Pools.lua
 Modules/Session.lua
 Modules/Lure.lua
 Modules/Bags.lua

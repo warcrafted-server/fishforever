@@ -172,6 +172,13 @@ local translations = {
     ZONES_NONE = "Ninguna",
     ZONES_RULE = "Por debajo del mínimo no se puede pescar; desde el mínimo + 95 no se escapa ningún pez.",
     STATS_ZONES = "Zonas",
+    SLASH_HELP_POOLS = "Muestra los bancos de peces que has visto.",
+    POOLS_TOTAL = "Bancos registrados: %d",
+    POOLS_ENTRY = "%s (%.1f, %.1f) visto %d",
+    POOLS_NONE = "Aún no hay bancos registrados. Pasa el ratón por un banco de peces para registrarlo.",
+    OPT_SEC_POOLS = "Bancos",
+    OPT_POOLS_TRACK = "Registrar bancos de peces",
+    OPT_POOLS_TRACK_TIP = "Registra los bancos de peces que señalas para poder compartirlos después.",
 }
 
 for key, value in pairs(translations) do

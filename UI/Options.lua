@@ -142,6 +142,9 @@ local function registerPanel()
         return tostring(math.floor(tonumber(value) or 0))
     end)
 
+    addHeader(layout, "OPT_SEC_POOLS")
+    addCheckbox(newCategory, "FishForever_PoolsTrack", "track", settings.pools, true, "OPT_POOLS_TRACK", "OPT_POOLS_TRACK_TIP")
+
     addHeader(layout, "OPT_SEC_MINIMAP")
     if type(Settings.RegisterProxySetting) == "function" then
         local setting = Settings.RegisterProxySetting(newCategory, "FishForever_MinimapShown", "boolean", L.OPT_MINIMAP, true,

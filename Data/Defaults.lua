@@ -28,8 +28,9 @@ ns.defaults = {
     },
 
     finds = {
-        -- pools["<mapID>:<x>:<y>"] = { mapID, x, y, seen = count, firstSeen = time(), shared = bool }
-        -- x and y are rounded map coordinates (0-1000) so the same pool merges.
+        -- pools["<mapID>:<x>:<y>"] = { mapID, name, x, y, seen = count, firstSeen = time(), lastSeen = time(), shared = bool }
+        -- x and y are rounded map coordinates (0-1000) from the player's own position.
+        -- The key is kept from the first sighting; later sightings within 20 units update it.
         pools = {},
         -- catches[mapID][itemID] = { total = n, shared = n }; pending = total - shared
         catches = {},
@@ -61,6 +62,9 @@ ns.defaults = {
         bags = {
             warn = true,
             threshold = 5,
+        },
+        pools = {
+            track = true,
         },
         lure = {
             warn = true,

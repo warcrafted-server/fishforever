@@ -165,6 +165,13 @@ local L = {
     ZONES_NONE = "None",
     ZONES_RULE = "Below the minimum you cannot fish; from the minimum + 95 no fish escapes.",
     STATS_ZONES = "Zones",
+    SLASH_HELP_POOLS = "List the fishing pools you have seen.",
+    POOLS_TOTAL = "Pools recorded: %d",
+    POOLS_ENTRY = "%s (%.1f, %.1f) seen %d",
+    POOLS_NONE = "No pools recorded yet. Hover a fishing pool to record it.",
+    OPT_SEC_POOLS = "Pools",
+    OPT_POOLS_TRACK = "Record fishing pools",
+    OPT_POOLS_TRACK_TIP = "Record fishing pools you hover over so they can be shared later.",
 }
 
 setmetatable(L, {
