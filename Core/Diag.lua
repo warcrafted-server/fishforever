@@ -396,6 +396,43 @@ local function collectEconomy()
     return result
 end
 
+-- What the client offers to draw pins on the world map and the minimap.
+local function collectMapUI()
+    local result = { globals = {}, methods = {} }
+    local names = {
+        "WorldMapFrame", "WorldMapFrame.ScrollContainer", "MapCanvasDataProviderMixin",
+        "MapCanvasPinMixin", "Minimap", "MinimapCluster", "MiniMapTrackingFrame",
+        "C_Map", "C_Minimap", "Minimap_UpdateRotationSetting", "HBD", "LibStub",
+    }
+    for _, name in ipairs(names) do
+        local value = _G
+        for part in string.gmatch(name, "[^%.]+") do
+            value = type(value) == "table" and value[part] or nil
+        end
+        result.globals[name] = value ~= nil and type(value) or false
+    end
+    local world = _G.WorldMapFrame
+    if type(world) == "table" then
+        for _, method in ipairs({ "AddDataProvider", "AcquirePin", "GetMapID", "RemoveAllPinsByTemplate" }) do
+            result.methods["WorldMapFrame:" .. method] = type(world[method])
+        end
+    end
+    local minimap = _G.Minimap
+    if type(minimap) == "table" then
+        for _, method in ipairs({ "GetZoom", "GetWidth", "GetHeight", "GetPingPosition" }) do
+            result.methods["Minimap:" .. method] = type(minimap[method])
+        end
+        result.minimapShape = safeCall(function() return _G.GetMinimapShape and _G.GetMinimapShape() end)
+        result.rotate = safeCall(GetCVar, "rotateMinimap")
+    end
+    if type(C_Map) == "table" then
+        for _, method in ipairs({ "GetMapWorldSize", "GetWorldPosFromMapPos", "GetMapPosFromWorldPos", "GetMapRectOnMap" }) do
+            result.methods["C_Map." .. method] = type(C_Map[method])
+        end
+    end
+    return result
+end
+
 local function collectSamples()
     return {
         inventory = collectInventory(),
@@ -406,6 +443,7 @@ local function collectSamples()
         spells = collectSpells(),
         professions = collectProfessions(),
         map = collectMap(),
+        mapUI = collectMapUI(),
     }
 end
 
