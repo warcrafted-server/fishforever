@@ -11,6 +11,7 @@ Fishing addon for **WoW Forever**: one-touch bobber button, tackle box with lure
 - **Fishing mode:** equips the fishing pole from your bags and gives your weapon and shield back when you leave. In combat it waits until combat ends.
 - **One key to cast and loot:** one press = one action. It is not a bot: it never casts or loots on its own.
 - **Loot goes straight to your bags.**
+- **Full bags warning** when you cast and **gold per hour** in the session window.
 - **Lures with one press:** the lure button (or its key) applies the best lure in your bags and shows its time left; it warns you when it runs out.
 - **Hear the bite:** while fishing, sound effects go up and music and ambience go down.
 - **Floating button** with a time ring and catch or escaped messages, plus a **minimap button**.

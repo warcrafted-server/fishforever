@@ -4,7 +4,7 @@ La publicación es diaria y escalonada: una novedad probada en el juego por entr
 
 ## Alta prioridad
 
-- Aviso de bolsas llenas antes de lanzar y oro por hora en la sesión.
+- Panel de opciones (sonido, botín directo, botón, minimapa, avisos).
 - Detectar bancos de peces (ahora solo se guardan los puntos donde se pesca).
 
 ## Media prioridad
