@@ -157,6 +157,9 @@ local function recordLoot()
         if ns.modules.Session then
             ns.modules.Session:CountCatch()
         end
+        if ns.modules.ZoneStats then
+            ns.modules.ZoneStats:Add("catches")
+        end
     end
 end
 

@@ -37,6 +37,9 @@ ns.defaults = {
         -- spots["<mapID>:<x>:<y>"] = { mapID, x, y, catches, firstSeen, lastSeen, shared }
         -- where the player caught something; pool detection comes later.
         spots = {},
+        -- zones[mapID]["<skill>:<enchantID>"] = { casts = n, catches = n, escapes = n }
+        -- enchantID 0 means no lure; skill is the Fishing skill when the event happened.
+        zones = {},
     },
 
     settings = {

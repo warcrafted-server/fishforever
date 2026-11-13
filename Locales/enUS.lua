@@ -174,6 +174,10 @@ local L = {
     OPT_SEC_POOLS = "Pools",
     OPT_POOLS_TRACK = "Record fishing pools",
     OPT_POOLS_TRACK_TIP = "Record fishing pools you hover over so they can be shared later.",
+    DATA_TOTAL = "Data: %d zones, %d catches, %d spots, %d pools.",
+    DATA_ZONE = "%s: %d casts, %d catches, %d got away, skill %d-%d, %d items",
+    DATA_NONE = "No fishing data recorded yet.",
+    SLASH_HELP_DATA = "Show the recorded fishing data summary.",
 }
 
 setmetatable(L, {

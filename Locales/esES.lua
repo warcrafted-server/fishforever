@@ -181,6 +181,10 @@ local translations = {
     OPT_SEC_POOLS = "Bancos",
     OPT_POOLS_TRACK = "Registrar bancos de peces",
     OPT_POOLS_TRACK_TIP = "Registra los bancos de peces que señalas para poder compartirlos después.",
+    DATA_TOTAL = "Datos: %d zonas, %d capturas, %d puntos, %d bancos.",
+    DATA_ZONE = "%s: %d lanzamientos, %d capturas, %d escapados, pesca %d-%d, %d objetos",
+    DATA_NONE = "Aún no hay datos de pesca registrados.",
+    SLASH_HELP_DATA = "Muestra el resumen de datos de pesca registrados.",
 }
 
 for key, value in pairs(translations) do
