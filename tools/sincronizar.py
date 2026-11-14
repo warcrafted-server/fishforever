@@ -169,10 +169,10 @@ def main():
     io.open(target, "w", encoding="utf-8", newline="\n").write(text)
     body = importer.parse(text)
     pools, zones, catches = importer.records(body)
-    before, after = importer.merge_pools(pools)
+    seen, accepted = importer.rebuild_pools()
     importer.build_summary()
-    print("%s: %d bancos, %d cubos de zona, %d capturas. PoolsDB: %d (antes %d)."
-          % (os.path.basename(path), len(pools), len(zones), len(catches), after, before))
+    print("%s: %d bancos, %d cubos de zona, %d capturas. PoolsDB: %d aceptados de %d vistos."
+          % (os.path.basename(path), len(pools), len(zones), len(catches), accepted, seen))
     return 0
 
 

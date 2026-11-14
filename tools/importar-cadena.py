@@ -94,6 +94,47 @@ def merge_pools(pools):
     return before, len(db)
 
 
+TRUSTED_SOURCES = {"warcrafted"}
+MIN_SOURCES = 2
+MERGE_DISTANCE = 20
+
+
+def rebuild_pools():
+    """Rebuild Data/PoolsDB.lua from every saved string.
+
+    A pool enters when a trusted source saw it or when at least MIN_SOURCES
+    different sources saw it, so one wrong or malicious string cannot add pools.
+    """
+    spec = importlib.util.spec_from_file_location("bancos", os.path.join(HERE, "actualizar-bancos.py"))
+    bancos = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bancos)
+    clusters = []
+    for path in sorted(glob.glob(os.path.join(OUT_DIR, "*.txt"))):
+        source = os.path.splitext(os.path.basename(path))[0]
+        pools, _, _ = records(parse(io.open(path, encoding="utf-8").read()))
+        for pool in pools:
+            for cluster in clusters:
+                if cluster["mapID"] == pool["mapID"] and cluster["name"] == pool["name"]:
+                    dx, dy = cluster["x"] - pool["x"], cluster["y"] - pool["y"]
+                    if dx * dx + dy * dy <= MERGE_DISTANCE * MERGE_DISTANCE:
+                        weight = cluster["seen"] + pool["seen"]
+                        cluster["x"] = (cluster["x"] * cluster["seen"] + pool["x"] * pool["seen"]) / float(weight)
+                        cluster["y"] = (cluster["y"] * cluster["seen"] + pool["y"] * pool["seen"]) / float(weight)
+                        cluster["seen"] = weight
+                        cluster["sources"].add(source)
+                        break
+            else:
+                clusters.append({"mapID": pool["mapID"], "name": pool["name"], "x": pool["x"], "y": pool["y"],
+                                 "seen": pool["seen"], "sources": {source}})
+    accepted = [
+        {"mapID": c["mapID"], "name": c["name"], "x": int(round(c["x"])), "y": int(round(c["y"])), "seen": c["seen"]}
+        for c in clusters
+        if c["sources"] & TRUSTED_SOURCES or len(c["sources"]) >= MIN_SOURCES
+    ]
+    bancos.write_db(accepted)
+    return len(clusters), len(accepted)
+
+
 def build_summary():
     names = zone_names()
     zones, catches, sources = {}, {}, []
@@ -147,10 +188,10 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     io.open(os.path.join(OUT_DIR, source + ".txt"), "w", encoding="utf-8", newline="\n").write("\n".join(body) + "\n"
             + "E|%d|%d\n" % (len(body), checksum(body)))
-    before, after = merge_pools(pools)
+    seen, accepted = rebuild_pools()
     count = build_summary()
     print("Cadena válida de «%s»: %d bancos, %d cubos de zona, %d capturas." % (source, len(pools), len(zones), len(catches)))
-    print("Data/PoolsDB.lua: %d bancos (antes %d). datos/resumen.md con %d fuente(s)." % (after, before, count))
+    print("Data/PoolsDB.lua: %d bancos aceptados de %d vistos. datos/resumen.md con %d fuente(s)." % (accepted, seen, count))
     return 0
 
 

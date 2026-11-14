@@ -7,8 +7,4 @@ local ADDON, ns = ...
 -- when pointing at the pool (the client gives no position for the pool itself).
 
 ns.PoolsDB = {
-    [1432] = {
-        { name = "Banco de sabiolas", x = 412, y = 389, seen = 9 },
-        { name = "Banco de sabiolas", x = 413, y = 351, seen = 3 },
-    },
 }

@@ -1,0 +1,26 @@
+name: Datos de pesca
+description: Comparte tus datos de pesca de FishForever con la comunidad
+title: "Datos de pesca"
+labels: ["datos"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar. En el juego escribe **/ff export**, pulsa Ctrl+A y Ctrl+C en la ventana y pega aquí el texto completo.
+        El texto lleva bancos de peces, estadísticas por zona y capturas por zona, y un identificador anónimo de tu instalación. No lleva tu personaje, tu reino ni fechas.
+        **Esta página es pública**: cualquiera podrá ver lo que pegues.
+  - type: textarea
+    id: cadena
+    attributes:
+      label: Texto de FishForever
+      description: Empieza por FF1| y termina con una línea E|
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: consentimiento
+    attributes:
+      label: Confirmación
+      options:
+        - label: Entiendo que esta página y el texto que pego son públicos, y que no incluye datos personales.
+          required: true
