@@ -19,7 +19,9 @@ local Theme = ns.UI.Theme
 local palette = Theme.palette
 local L = ns.L
 
-local frame, title, body, shareCheck, okButton
+local frame, title, body, shareCheck, okButton, top
+local NATIVE_TOP = 62
+local ICON = 136245
 local pending = false
 
 local function inCombat()
@@ -48,30 +50,6 @@ local function markSeen()
     ns.db.consent.noticeSeen = ns.NOTICE_VERSION
 end
 
-local function createButton(parent, text, primary)
-    local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    button:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
-    button:SetBackdrop(Theme.backdrop)
-    local background = primary and palette.primaryBg or palette.panelBg
-    local border = primary and palette.primaryBorder or palette.panelBorder
-    button:SetBackdropColor(background[1], background[2], background[3], 1)
-    button:SetBackdropBorderColor(border[1], border[2], border[3], 1)
-
-    local label = button:CreateFontString(nil, "OVERLAY")
-    label:SetFont(Theme.font.label[1], Theme.font.label[2])
-    label:SetTextColor(palette.text[1], palette.text[2], palette.text[3], 1)
-    label:SetPoint("CENTER")
-    label:SetText(text)
-
-    button:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(palette.highlightBg[1], palette.highlightBg[2], palette.highlightBg[3], 1)
-    end)
-    button:SetScript("OnLeave", function(self)
-        self:SetBackdropColor(background[1], background[2], background[3], 1)
-    end)
-    return button
-end
-
 local function createCheckbox(parent, text, key, top, gap)
     local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
     check:SetSize(CHECK_ROW, CHECK_ROW)
@@ -83,9 +61,7 @@ local function createCheckbox(parent, text, key, top, gap)
         ns.db.consent[key] = self:GetChecked() and true or false
     end)
 
-    local label = check:CreateFontString(nil, "OVERLAY")
-    label:SetFont(Theme.font.body[1], Theme.font.body[2])
-    label:SetTextColor(palette.text[1], palette.text[2], palette.text[3], 1)
+    local label = check:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     label:SetPoint("LEFT", check, "RIGHT", 6, 0)
     label:SetWidth(WIDTH - PADDING * 2 - CHECK_ROW - 6)
     label:SetJustifyH("LEFT")
@@ -96,10 +72,7 @@ local function createCheckbox(parent, text, key, top, gap)
 end
 
 local function layout()
-    local titleHeight = math.ceil(title:GetStringHeight() or 0)
-    if titleHeight < 10 then
-        titleHeight = 16
-    end
+    local titleHeight, TITLE_GAP = top - PADDING, 0
     local bodyHeight = math.ceil(body:GetStringHeight() or 0)
     if bodyHeight < 40 then
         bodyHeight = 80
@@ -129,47 +102,74 @@ local function show()
 end
 
 local function createFrame()
-    frame = CreateFrame("Frame", FRAME_NAME, UIParent, "BackdropTemplate")
-    frame:SetSize(WIDTH, 220)
+    local ok, created = pcall(CreateFrame, "Frame", FRAME_NAME, UIParent, "PortraitFrameTemplate")
+    frame = ok and created or CreateFrame("Frame", FRAME_NAME, UIParent, "BackdropTemplate")
+    local native = ok and created ~= nil
+    top = native and NATIVE_TOP or 34
+    frame:SetSize(WIDTH, 260)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:SetClampedToScreen(true)
-    frame:RegisterForDrag("LeftButton")
-    frame:SetBackdrop(Theme.backdrop)
-    frame:SetBackdropColor(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 1)
-    frame:SetBackdropBorderColor(palette.windowBorder[1], palette.windowBorder[2], palette.windowBorder[3], 1)
-    frame:SetScript("OnDragStart", function(self)
-        if not inCombat() then
-            self:StartMoving()
+    if native then
+        if type(frame.SetPortraitToAsset) == "function" then
+            pcall(frame.SetPortraitToAsset, frame, ICON)
+        elseif type(frame.SetPortraitTextureRaw) == "function" then
+            pcall(frame.SetPortraitTextureRaw, frame, ICON)
         end
-    end)
-    frame:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-    end)
+        if type(frame.SetTitle) == "function" then
+            pcall(frame.SetTitle, frame, L.CONSENT_TITLE)
+        elseif frame.TitleText then
+            frame.TitleText:SetText(L.CONSENT_TITLE)
+        end
+        local drag = frame.TitleContainer or frame
+        drag:EnableMouse(true)
+        drag:RegisterForDrag("LeftButton")
+        drag:SetScript("OnDragStart", function()
+            if not inCombat() then
+                frame:StartMoving()
+            end
+        end)
+        drag:SetScript("OnDragStop", function()
+            frame:StopMovingOrSizing()
+        end)
+    else
+        frame:SetBackdrop(Theme.backdrop)
+        frame:SetBackdropColor(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 1)
+        frame:SetBackdropBorderColor(palette.windowBorder[1], palette.windowBorder[2], palette.windowBorder[3], 1)
+        frame:RegisterForDrag("LeftButton")
+        frame:SetScript("OnDragStart", function(self)
+            if not inCombat() then
+                self:StartMoving()
+            end
+        end)
+        frame:SetScript("OnDragStop", function(self)
+            self:StopMovingOrSizing()
+        end)
+    end
     frame:Hide()
     frame:SetScript("OnHide", function()
         markSeen()
     end)
 
-    title = frame:CreateFontString(nil, "OVERLAY")
-    title:SetFont(Theme.font.title[1], Theme.font.title[2])
-    title:SetTextColor(palette.title[1], palette.title[2], palette.title[3], 1)
-    title:SetPoint("TOPLEFT", PADDING, -PADDING)
-    title:SetText(L.CONSENT_TITLE)
+    title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOPLEFT", PADDING, -top)
+    title:SetText("")
+    title:Hide()
 
-    body = frame:CreateFontString(nil, "OVERLAY")
-    body:SetFont(Theme.font.body[1], Theme.font.body[2])
-    body:SetTextColor(palette.text[1], palette.text[2], palette.text[3], 1)
-    body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -TITLE_GAP)
+    body = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    body:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -top)
     body:SetWidth(WIDTH - PADDING * 2)
     body:SetJustifyH("LEFT")
+    body:SetSpacing(3)
     body:SetText(L.CONSENT_TEXT)
 
     shareCheck = createCheckbox(frame, L.CONSENT_SHARE, "shareCommunity", body, CHECK_GAP)
 
-    okButton = createButton(frame, L.CONSENT_OK, true)
+    okButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    okButton:SetSize(110, 24)
+    okButton:SetText(L.CONSENT_OK)
     okButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, PADDING)
     okButton:SetScript("OnClick", function()
         markSeen()
