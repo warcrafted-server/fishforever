@@ -249,6 +249,7 @@ function FishingMode:Enter()
 
     local charDB = ns.charDB
     if type(charDB) ~= "table" then
+        ns:Print("Fishing mode: character data not loaded yet.")
         return
     end
 
@@ -317,6 +318,9 @@ function FishingMode:Toggle()
     -- Ignore repeated clicks while the previous swap is still settling.
     local now = GetTime()
     if now - lastToggle < TOGGLE_COOLDOWN then
+        if ns.Log then
+            ns.Log:Record("Fishing mode toggle ignored (too soon)")
+        end
         return
     end
     lastToggle = now

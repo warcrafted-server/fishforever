@@ -158,7 +158,10 @@ local function createButton()
                 ns.UI.Options.Open()
             end
         elseif mouseButton == "RightButton" then
-            ns.modules.FishingMode:Toggle()
+            local ok, err = pcall(ns.modules.FishingMode.Toggle, ns.modules.FishingMode)
+            if not ok then
+                ns:Print("Fishing mode error: " .. tostring(err))
+            end
         elseif shift then
             if ns.UI and ns.UI.StatsWindow then
                 ns.UI.StatsWindow:Toggle()
