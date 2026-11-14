@@ -344,6 +344,16 @@ local function create()
     LureButton:ApplyVisibility()
     -- The bobber button shows and hides with the minimap button and fishing
     -- mode; the lure button must re-check each time it becomes visible.
+    -- Something outside this file can re-show the button (the game's action
+    -- button code does for some templates): hide it again and say so.
+    button:HookScript("OnShow", function()
+        if not LureButton:WantsToShow() then
+            if ns.Log then
+                ns.Log:Record("Lure button was shown by something else; hiding it again")
+            end
+            LureButton:ApplyVisibility()
+        end
+    end)
     bobber:HookScript("OnShow", function()
         refresh()
         LureButton:ApplyVisibility()
