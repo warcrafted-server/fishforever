@@ -215,6 +215,11 @@ local function refresh()
     end
 
     setGlow(pole and not hasLure and itemID ~= nil)
+
+    local want = LureButton:WantsToShow()
+    if want ~= button:IsShown() then
+        LureButton:ApplyVisibility()
+    end
 end
 
 local function showTooltip(self)
@@ -359,11 +364,30 @@ local function setVisible(show)
     return true
 end
 
-function LureButton:ApplyVisibility()
+-- The button follows the option; with "hide when none" it also needs a lure
+-- in the bags or on the pole, so it does not sit there empty.
+function LureButton:WantsToShow()
     local settings = ns.db and ns.db.settings
     local lureSettings = settings and settings.lure
-    local show = lureSettings and lureSettings.button == true or false
-    return setVisible(show)
+    if not (lureSettings and lureSettings.button == true) then
+        return false
+    end
+    if lureSettings.hideWhenNone == false then
+        return true
+    end
+    local lure = ns.modules.Lure
+    if not lure then
+        return true
+    end
+    if lure:FindBest() then
+        return true
+    end
+    local active = lure:GetActive()
+    return active == true
+end
+
+function LureButton:ApplyVisibility()
+    return setVisible(self:WantsToShow())
 end
 
 function ns.LureChanged()
