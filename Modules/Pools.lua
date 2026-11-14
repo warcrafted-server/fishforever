@@ -6,6 +6,9 @@ local POLL_INTERVAL = 0.25
 local MERGE_DISTANCE = 20
 local SIGHTING_INTERVAL = 10
 
+-- The bobber lands roughly 15-20 yards ahead; 18 is an estimate until data refines it.
+local BOBBER_DISTANCE = 18
+
 -- The English pattern is unverified: only Spanish pool names were observed.
 local POOL_PATTERNS = {
     enUS = { "^School of " },
@@ -16,6 +19,8 @@ local FALLBACK_PATTERNS = { "^School of ", "^Banco de " }
 local ticker
 local pollFrame
 local pollElapsed = 0
+local fishing = false
+local cleanedLegacyPools = false
 
 local function isSecret(value)
     if type(issecretvalue) ~= "function" then
@@ -71,6 +76,34 @@ local function playerPosition()
     return mapID, x, y
 end
 
+local function bobberPosition()
+    local mapID, px, py = playerPosition()
+    if not mapID then
+        return nil
+    end
+    if type(GetPlayerFacing) ~= "function" then
+        return nil
+    end
+    local okFacing, facing = pcall(GetPlayerFacing)
+    if not okFacing or type(facing) ~= "number" or isSecret(facing) then
+        return nil
+    end
+    if not (C_Map and type(C_Map.GetMapWorldSize) == "function") then
+        return nil
+    end
+    local okSize, width, height = pcall(C_Map.GetMapWorldSize, mapID)
+    if not okSize or type(width) ~= "number" or type(height) ~= "number"
+        or isSecret(width) or isSecret(height) or width <= 0 or height <= 0 then
+        return nil
+    end
+
+    local x = px + (-math.sin(facing) * BOBBER_DISTANCE) / width
+    local y = py + (-math.cos(facing) * BOBBER_DISTANCE) / height
+    x = math.max(0, math.min(1, x))
+    y = math.max(0, math.min(1, y))
+    return mapID, x, y
+end
+
 local function tooltipPoolName()
     local tooltip = _G.GameTooltip
     if not tooltip or type(tooltip.IsShown) ~= "function" then
@@ -104,6 +137,7 @@ local function recordPool(pools, mapID, name, normalizedX, normalizedY)
 
     for _, entry in pairs(pools) do
         if type(entry) == "table" and entry.mapID == mapID and entry.name == name
+            and entry.cast == true
             and type(entry.x) == "number" and type(entry.y) == "number" then
             local dx, dy = entry.x - x, entry.y - y
             if dx * dx + dy * dy <= MERGE_DISTANCE * MERGE_DISTANCE then
@@ -126,7 +160,7 @@ local function recordPool(pools, mapID, name, normalizedX, normalizedY)
 
     local key = mapID .. ":" .. x .. ":" .. y
     local suffix = 1
-    while pools[key] and (type(pools[key]) ~= "table" or pools[key].name ~= name) do
+    while pools[key] and (type(pools[key]) ~= "table" or pools[key].name ~= name or pools[key].cast ~= true) do
         key = mapID .. ":" .. x .. ":" .. y .. ":" .. suffix
         suffix = suffix + 1
     end
@@ -139,10 +173,15 @@ local function recordPool(pools, mapID, name, normalizedX, normalizedY)
         firstSeen = now,
         lastSeen = now,
         shared = false,
+        cast = true,
     }
 end
 
 local function onPoll()
+    if not fishing then
+        return
+    end
+
     local name = tooltipPoolName()
     if not name or not isPoolName(name) then
         return
@@ -163,7 +202,7 @@ local function onPoll()
         return
     end
 
-    local mapID, x, y = playerPosition()
+    local mapID, x, y = bobberPosition()
     if not mapID or not x or not y then
         return
     end
@@ -255,7 +294,57 @@ function Pools:Count()
     return #self:All()
 end
 
-ns:RegisterEvent("PLAYER_LOGIN", startPolling)
+local function isFishingSpell(spellID)
+    if type(ns.IsFishingSpell) ~= "function" then
+        return false
+    end
+    local ok, result = pcall(ns.IsFishingSpell, spellID)
+    return ok and result == true
+end
+
+local function cleanupLegacyPools()
+    if cleanedLegacyPools then
+        return
+    end
+    if ns.readOnlyData then
+        cleanedLegacyPools = true
+        return
+    end
+    local db = ns.db
+    local pools = db and db.finds and db.finds.pools
+    if type(pools) ~= "table" then
+        return
+    end
+    cleanedLegacyPools = true
+
+    local removed = 0
+    for key, entry in pairs(pools) do
+        if type(entry) ~= "table" or entry.cast ~= true then
+            pools[key] = nil
+            removed = removed + 1
+        end
+    end
+    if removed > 0 then
+        ns:Print(ns.L.POOLS_CLEANED:format(removed))
+    end
+end
+
+ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, _, unit, _, spellID)
+    if unit == "player" then
+        fishing = isFishingSpell(spellID)
+    end
+end)
+
+ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP", function(_, _, unit)
+    if unit == "player" then
+        fishing = false
+    end
+end)
+
+ns:RegisterEvent("PLAYER_LOGIN", function()
+    cleanupLegacyPools()
+    startPolling()
+end)
 
 ns:RegisterSlashCommand("pools", function()
     local total = Pools:Count()
