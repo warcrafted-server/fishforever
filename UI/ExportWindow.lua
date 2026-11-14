@@ -11,9 +11,16 @@ local HEIGHT = 420
 local PADDING = 12
 local HELP_GAP = 8
 local HELP_HEIGHT = 34
+local URL_HEIGHT = 20
+local URL_HELP_GAP = 4
+local URL_HELP_HEIGHT = 16
+local SCROLL_GAP = 8
 local SCROLLBAR_PAD = 26
 local MIN_EDIT_HEIGHT = 200
 local LINE_HEIGHT = 16
+local BUTTON_WIDTH = 130
+local BUTTON_HEIGHT = 22
+local BUTTON_GAP = 8
 local ICON = 136245
 local NATIVE_TOP = 62
 
@@ -21,7 +28,9 @@ local Theme = ns.UI.Theme
 local palette = Theme.palette
 local L = ns.L
 
-local frame, content, help, scroll, editBox
+local frame, content, help, urlBox, urlHelp, scroll, editBox
+local sentButton, laterButton, neverButton
+local submitMode = false
 
 local function tryFrame(template)
     local ok, created = pcall(CreateFrame, "Frame", FRAME_NAME, UIParent, template)
@@ -56,20 +65,81 @@ local function buildExport()
     return "", { pools = 0, zones = 0, items = 0 }
 end
 
-local function layoutHelp()
-    if not (help and scroll and content) then
-        return
-    end
-    local height = HELP_HEIGHT
-    if type(help.GetStringHeight) == "function" then
-        local ok, value = pcall(help.GetStringHeight, help)
-        if ok and type(value) == "number" and value > 0 then
-            height = value
+local function currentTime()
+    if type(time) == "function" then
+        local ok, value = pcall(time)
+        if ok and type(value) == "number" then
+            return value
         end
     end
+    return 0
+end
+
+local function createButton(parent, text, primary)
+    local ok, button = pcall(CreateFrame, "Button", nil, parent, "BackdropTemplate")
+    if not ok or not button then
+        button = CreateFrame("Button", nil, parent)
+    end
+    button:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
+
+    if button.SetBackdrop then
+        button:SetBackdrop(Theme.backdrop)
+        local background = primary and palette.primaryBg or palette.panelBg
+        local border = primary and palette.primaryBorder or palette.panelBorder
+        if button.SetBackdropColor then
+            button:SetBackdropColor(background[1], background[2], background[3], 1)
+        end
+        if button.SetBackdropBorderColor then
+            button:SetBackdropBorderColor(border[1], border[2], border[3], 1)
+        end
+        if button.SetBackdropColor then
+            button:SetScript("OnEnter", function(self)
+                self:SetBackdropColor(palette.highlightBg[1], palette.highlightBg[2], palette.highlightBg[3], 1)
+            end)
+            button:SetScript("OnLeave", function(self)
+                self:SetBackdropColor(background[1], background[2], background[3], 1)
+            end)
+        end
+    end
+
+    local label = button:CreateFontString(nil, "OVERLAY")
+    Theme:SetFont(label, "GameFontNormalSmall", "small")
+    label:SetPoint("CENTER")
+    label:SetTextColor(palette.text[1], palette.text[2], palette.text[3], 1)
+    label:SetText(text)
+    return button
+end
+
+local function measure(fontString, fallback)
+    if fontString and type(fontString.GetStringHeight) == "function" then
+        local ok, value = pcall(fontString.GetStringHeight, fontString)
+        if ok and type(value) == "number" and value > 0 then
+            return value
+        end
+    end
+    return fallback
+end
+
+local function layoutContent()
+    if not (help and urlBox and urlHelp and scroll and content) then
+        return
+    end
+    local helpHeight = measure(help, HELP_HEIGHT)
+    local urlHelpHeight = measure(urlHelp, URL_HELP_HEIGHT)
+
+    urlBox:ClearAllPoints()
+    urlBox:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(helpHeight + HELP_GAP))
+    urlBox:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -(helpHeight + HELP_GAP))
+
+    urlHelp:ClearAllPoints()
+    urlHelp:SetPoint("TOPLEFT", urlBox, "BOTTOMLEFT", 0, -URL_HELP_GAP)
+    urlHelp:SetPoint("TOPRIGHT", urlBox, "BOTTOMRIGHT", 0, -URL_HELP_GAP)
+
+    local scrollTop = helpHeight + HELP_GAP + URL_HEIGHT + URL_HELP_GAP + urlHelpHeight + SCROLL_GAP
+    local scrollBottom = submitMode and (BUTTON_HEIGHT + BUTTON_GAP) or 0
     scroll:ClearAllPoints()
-    scroll:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(height + HELP_GAP))
-    scroll:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -SCROLLBAR_PAD, 0)
+    scroll:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -scrollTop)
+    scroll:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -SCROLLBAR_PAD, scrollBottom)
     if type(scroll.UpdateScrollChildRect) == "function" then
         pcall(scroll.UpdateScrollChildRect, scroll)
     end
@@ -228,9 +298,61 @@ local function createFrame()
     help:SetTextColor(palette.textDim[1], palette.textDim[2], palette.textDim[3], 1)
     help:SetText("")
 
+    urlBox = CreateFrame("EditBox", nil, content)
+    urlBox:SetMultiLine(false)
+    urlBox:SetAutoFocus(false)
+    urlBox:SetMaxLetters(0)
+    urlBox:SetHeight(URL_HEIGHT)
+    urlBox:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(HELP_HEIGHT + HELP_GAP))
+    urlBox:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -(HELP_HEIGHT + HELP_GAP))
+    if type(urlBox.SetTextInsets) == "function" then
+        pcall(urlBox.SetTextInsets, urlBox, 4, 4, 2, 2)
+    end
+    if type(urlBox.SetJustifyH) == "function" then
+        urlBox:SetJustifyH("LEFT")
+    end
+    urlBox:SetTextColor(palette.text[1], palette.text[2], palette.text[3], 1)
+    Theme:SetFont(urlBox, "GameFontHighlightSmall", "small")
+    if urlBox.EnableMouse then
+        urlBox:EnableMouse(true)
+    end
+
+    local urlText = type(ns.COMMUNITY_URL) == "string" and ns.COMMUNITY_URL or ""
+    urlBox.urlText = urlText
+    urlBox.updating = true
+    urlBox:SetText(urlText)
+    urlBox.updating = false
+    urlBox:SetScript("OnTextChanged", function(self)
+        if self.updating then
+            return
+        end
+        self.updating = true
+        self:SetText(self.urlText or "")
+        self.updating = false
+    end)
+    urlBox:SetScript("OnEditFocusGained", function(self)
+        self:HighlightText()
+    end)
+    urlBox:SetScript("OnEscapePressed", function()
+        ExportWindow:Hide()
+    end)
+
+    urlHelp = content:CreateFontString(nil, "OVERLAY")
+    Theme:SetFont(urlHelp, "GameFontHighlightSmall", "small")
+    urlHelp:SetPoint("TOPLEFT", urlBox, "BOTTOMLEFT", 0, -URL_HELP_GAP)
+    urlHelp:SetPoint("TOPRIGHT", urlBox, "BOTTOMRIGHT", 0, -URL_HELP_GAP)
+    if type(urlHelp.SetJustifyH) == "function" then
+        urlHelp:SetJustifyH("LEFT")
+    end
+    if type(urlHelp.SetWordWrap) == "function" then
+        urlHelp:SetWordWrap(true)
+    end
+    urlHelp:SetTextColor(palette.textDim[1], palette.textDim[2], palette.textDim[3], 1)
+    urlHelp:SetText(L.EXPORT_URL_HELP)
+
     local okScroll, createdScroll = pcall(CreateFrame, "ScrollFrame", nil, content, "UIPanelScrollFrameTemplate")
     scroll = (okScroll and createdScroll) or CreateFrame("ScrollFrame", nil, content)
-    scroll:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(HELP_HEIGHT + HELP_GAP))
+    scroll:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(HELP_HEIGHT + HELP_GAP + URL_HEIGHT + URL_HELP_GAP + URL_HELP_HEIGHT + SCROLL_GAP))
     scroll:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -SCROLLBAR_PAD, 0)
 
     editBox = CreateFrame("EditBox", nil, scroll)
@@ -285,9 +407,53 @@ local function createFrame()
         self.updating = false
     end)
 
+    sentButton = createButton(content, L.EXPORT_SENT, true)
+    sentButton:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", 0, 0)
+    sentButton:SetScript("OnClick", function()
+        local community = ns.modules and ns.modules.Community
+        if community and type(community.MarkSent) == "function" then
+            pcall(community.MarkSent, community)
+        end
+        ExportWindow:Hide()
+    end)
+    sentButton:Hide()
+
+    laterButton = createButton(content, L.EXPORT_LATER, false)
+    laterButton:SetPoint("LEFT", sentButton, "RIGHT", BUTTON_GAP, 0)
+    laterButton:SetScript("OnClick", function()
+        if not ns.readOnlyData then
+            local db = ns.db
+            local consent = db and db.consent
+            local community = type(consent) == "table" and consent.community or nil
+            if type(community) == "table" then
+                community.lastPrompt = currentTime()
+            end
+        end
+        ExportWindow:Hide()
+    end)
+    laterButton:Hide()
+
+    neverButton = createButton(content, L.EXPORT_NEVER, false)
+    neverButton:SetPoint("LEFT", laterButton, "RIGHT", BUTTON_GAP, 0)
+    neverButton:SetScript("OnClick", function()
+        if not ns.readOnlyData then
+            local db = ns.db
+            local consent = db and db.consent
+            local community = type(consent) == "table" and consent.community or nil
+            if type(community) == "table" then
+                community.neverAsk = true
+            end
+        end
+        ExportWindow:Hide()
+    end)
+    neverButton:Hide()
+
     frame:SetScript("OnHide", function()
         if editBox and type(editBox.ClearFocus) == "function" then
             pcall(editBox.ClearFocus, editBox)
+        end
+        if urlBox and type(urlBox.ClearFocus) == "function" then
+            pcall(urlBox.ClearFocus, urlBox)
         end
     end)
 
@@ -304,10 +470,28 @@ local function ensureFrame()
     return frame
 end
 
-function ExportWindow:Show()
-    if not ensureFrame() then
+local function setShown(widget, shown)
+    if not widget then
         return
     end
+    if type(widget.SetShown) == "function" then
+        widget:SetShown(shown)
+    elseif shown then
+        widget:Show()
+    else
+        widget:Hide()
+    end
+end
+
+function ExportWindow:Show(isSubmit)
+    if not ensureFrame() then
+        return false
+    end
+
+    submitMode = isSubmit == true
+    setShown(sentButton, submitMode)
+    setShown(laterButton, submitMode)
+    setShown(neverButton, submitMode)
 
     local text, counts = buildExport()
     local empty = counts.pools == 0 and counts.zones == 0 and counts.items == 0
@@ -316,7 +500,7 @@ function ExportWindow:Show()
     help:SetText(L.EXPORT_HELP:format(counts.pools, counts.zones, counts.items))
     setDisplayText(display)
     frame:Show()
-    layoutHelp()
+    layoutContent()
     frame:Raise()
 
     if type(editBox.SetFocus) == "function" then
@@ -325,6 +509,7 @@ function ExportWindow:Show()
     if type(editBox.HighlightText) == "function" then
         pcall(editBox.HighlightText, editBox)
     end
+    return true
 end
 
 function ExportWindow:Hide()

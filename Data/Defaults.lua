@@ -4,7 +4,9 @@ local ADDON, ns = ...
 ns.SCHEMA_VERSION = 1
 
 -- Bump when the consent notice gains something relevant, so it is shown again once.
-ns.NOTICE_VERSION = 1
+ns.NOTICE_VERSION = 2
+
+ns.COMMUNITY_URL = "https://github.com/warcrafted-server/fishforever/issues/new?template=datos-pesca.yml"
 
 -- Account-wide data. Never store character names or per-character history here:
 -- finds are meant to be shared and must stay non-personal.
@@ -13,11 +15,11 @@ ns.defaults = {
     log = {},
     debug = { enabled = false },
     debugLog = {},
+    installId = "", -- random, anonymous, one per install; lets the receiver replace repeated exports and count different contributors
 
     consent = {
         noticeSeen = 0,          -- last NOTICE_VERSION acknowledged
-        shareGroup = true,
-        shareGuild = true,
+        shareCommunity = false,  -- opt-in: offer the export text for the public GitHub form
         community = {
             neverAsk = false,
             lastPrompt = 0,      -- time() of the last reminder shown

@@ -151,6 +151,9 @@ local function registerPanel()
         end
     end)
 
+    addHeader(layout, "OPT_SEC_COMMUNITY")
+    addCheckbox(newCategory, "FishForever_CommunityShare", "shareCommunity", ns.db.consent, false, "OPT_COMMUNITY_SHARE", "OPT_COMMUNITY_SHARE_TIP")
+
     addHeader(layout, "OPT_SEC_MINIMAP")
     if type(Settings.RegisterProxySetting) == "function" then
         local setting = Settings.RegisterProxySetting(newCategory, "FishForever_MinimapShown", "boolean", L.OPT_MINIMAP, true,

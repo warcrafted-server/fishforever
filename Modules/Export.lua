@@ -70,6 +70,15 @@ local function localeName()
     return cleanText(tostring(locale)) or "unknown"
 end
 
+local function installIdText()
+    local db = ns.db
+    local value = db and db.installId
+    if type(value) == "string" and value ~= "" and not isSecret(value) then
+        return cleanText(value) or "0"
+    end
+    return "0"
+end
+
 local function checksum(lines, count)
     count = count or #lines
     local hash = 0
@@ -90,6 +99,7 @@ function Export:Build()
     local counts = { pools = 0, zones = 0, items = 0 }
 
     lines[1] = FORMAT_VERSION .. "|" .. gameBuild() .. "|" .. addonVersion() .. "|" .. localeName()
+        .. "|" .. installIdText()
 
     local db = ns.db
     local finds = db and db.finds

@@ -6,13 +6,11 @@ local Consent = {}
 ns.UI.Consent = Consent
 
 local FRAME_NAME = "FishForeverConsent"
-local WIDTH = 360
+local WIDTH = 460
 local PADDING = 18
 local TITLE_GAP = 8
-local CHECK_GAP = 12
+local CHECK_GAP = 14
 local CHECK_ROW = 20
-local CHECK_SPACING = 6
-local NOTE_GAP = 6
 local BODY_GAP = 14
 local BUTTON_WIDTH = 90
 local BUTTON_HEIGHT = 22
@@ -21,20 +19,15 @@ local Theme = ns.UI.Theme
 local palette = Theme.palette
 local L = ns.L
 
-local frame
-local title
-local body
-local groupCheck
-local guildCheck
-local note
-local okButton
-local optionsButton
-
-local expanded = false
+local frame, title, body, shareCheck, okButton
 local pending = false
 
 local function inCombat()
-    return type(InCombatLockdown) == "function" and InCombatLockdown() and true or false
+    if type(InCombatLockdown) ~= "function" then
+        return false
+    end
+    local ok, combat = pcall(InCombatLockdown)
+    return ok and combat == true
 end
 
 local function shouldShowNotice()
@@ -53,28 +46,6 @@ local function markSeen()
         return
     end
     ns.db.consent.noticeSeen = ns.NOTICE_VERSION
-end
-
-local function layout()
-    local titleHeight = math.ceil(title:GetStringHeight() or 0)
-    if titleHeight < 10 then
-        titleHeight = 16
-    end
-    local bodyHeight = math.ceil(body:GetStringHeight() or 0)
-    if bodyHeight < 40 then
-        bodyHeight = 90
-    end
-
-    local height = PADDING + titleHeight + TITLE_GAP + bodyHeight
-    if expanded then
-        local noteHeight = math.ceil(note:GetStringHeight() or 0)
-        if noteHeight < 20 then
-            noteHeight = 45
-        end
-        height = height + CHECK_GAP + CHECK_ROW * 2 + CHECK_SPACING + NOTE_GAP + noteHeight
-    end
-    height = height + BODY_GAP + BUTTON_HEIGHT + PADDING
-    frame:SetHeight(height)
 end
 
 local function createButton(parent, text, primary)
@@ -116,32 +87,42 @@ local function createCheckbox(parent, text, key, top, gap)
     label:SetFont(Theme.font.body[1], Theme.font.body[2])
     label:SetTextColor(palette.text[1], palette.text[2], palette.text[3], 1)
     label:SetPoint("LEFT", check, "RIGHT", 6, 0)
+    label:SetWidth(WIDTH - PADDING * 2 - CHECK_ROW - 6)
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(true)
     label:SetText(text)
+    check.label = label
     return check
 end
 
-local function expandOptions()
-    if expanded then
-        return
+local function layout()
+    local titleHeight = math.ceil(title:GetStringHeight() or 0)
+    if titleHeight < 10 then
+        titleHeight = 16
     end
-    expanded = true
-    groupCheck:Show()
-    guildCheck:Show()
-    note:Show()
-    layout()
+    local bodyHeight = math.ceil(body:GetStringHeight() or 0)
+    if bodyHeight < 40 then
+        bodyHeight = 80
+    end
+    local checkHeight = CHECK_ROW
+    if shareCheck.label and type(shareCheck.label.GetStringHeight) == "function" then
+        local ok, value = pcall(shareCheck.label.GetStringHeight, shareCheck.label)
+        if ok and type(value) == "number" and value > checkHeight then
+            checkHeight = math.ceil(value)
+        end
+    end
+    shareCheck:SetHeight(checkHeight)
+    frame:SetHeight(PADDING + titleHeight + TITLE_GAP + bodyHeight + CHECK_GAP
+        + checkHeight + BODY_GAP + BUTTON_HEIGHT + PADDING)
 end
 
-local function syncCheckboxes()
+local function syncCheckbox()
     local consent = type(ns.db) == "table" and ns.db.consent or nil
-    groupCheck:SetChecked(type(consent) == "table" and consent.shareGroup == true)
-    guildCheck:SetChecked(type(consent) == "table" and consent.shareGuild == true)
+    shareCheck:SetChecked(type(consent) == "table" and consent.shareCommunity == true)
 end
 
-local function show(expandedOptions)
-    if expandedOptions then
-        expandOptions()
-    end
-    syncCheckboxes()
+local function show()
+    syncCheckbox()
     layout()
     frame:Show()
     frame:Raise()
@@ -149,7 +130,7 @@ end
 
 local function createFrame()
     frame = CreateFrame("Frame", FRAME_NAME, UIParent, "BackdropTemplate")
-    frame:SetSize(WIDTH, 160)
+    frame:SetSize(WIDTH, 220)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetMovable(true)
@@ -168,6 +149,9 @@ local function createFrame()
         self:StopMovingOrSizing()
     end)
     frame:Hide()
+    frame:SetScript("OnHide", function()
+        markSeen()
+    end)
 
     title = frame:CreateFontString(nil, "OVERLAY")
     title:SetFont(Theme.font.title[1], Theme.font.title[2])
@@ -183,32 +167,13 @@ local function createFrame()
     body:SetJustifyH("LEFT")
     body:SetText(L.CONSENT_TEXT)
 
-    groupCheck = createCheckbox(frame, L.CONSENT_SHARE_GROUP, "shareGroup", body, CHECK_GAP)
-    guildCheck = createCheckbox(frame, L.CONSENT_SHARE_GUILD, "shareGuild", groupCheck, CHECK_SPACING)
-    groupCheck:Hide()
-    guildCheck:Hide()
-
-    note = frame:CreateFontString(nil, "OVERLAY")
-    note:SetFont(Theme.font.small[1], Theme.font.small[2])
-    note:SetTextColor(palette.textDim[1], palette.textDim[2], palette.textDim[3], 1)
-    note:SetPoint("TOPLEFT", guildCheck, "BOTTOMLEFT", 0, -NOTE_GAP)
-    note:SetWidth(WIDTH - PADDING * 2)
-    note:SetJustifyH("LEFT")
-    note:SetText(L.CONSENT_NOTE)
-    note:Hide()
+    shareCheck = createCheckbox(frame, L.CONSENT_SHARE, "shareCommunity", body, CHECK_GAP)
 
     okButton = createButton(frame, L.CONSENT_OK, true)
     okButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, PADDING)
     okButton:SetScript("OnClick", function()
         markSeen()
         frame:Hide()
-    end)
-
-    optionsButton = createButton(frame, L.CONSENT_OPTIONS, false)
-    optionsButton:SetPoint("RIGHT", okButton, "LEFT", -8, 0)
-    optionsButton:SetScript("OnClick", function()
-        markSeen()
-        expandOptions()
     end)
 
     if type(UISpecialFrames) == "table" then
@@ -223,12 +188,12 @@ local function ensureFrame()
     return frame
 end
 
-function Consent:Show(expandedOptions)
+function Consent:Show()
     if inCombat() then
         return false
     end
     ensureFrame()
-    show(expandedOptions == true)
+    show()
     return true
 end
 
@@ -245,7 +210,7 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
             return
         end
         ensureFrame()
-        show(false)
+        show()
     end
     if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
         C_Timer.After(3, showNotice)
@@ -261,12 +226,12 @@ ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
     pending = false
     if shouldShowNotice() then
         ensureFrame()
-        show(false)
+        show()
     end
 end)
 
 ns:RegisterSlashCommand("privacy", function()
-    if not Consent:Show(true) then
+    if not Consent:Show() then
         ns:Print(L.MSG_NOT_IN_COMBAT)
     end
 end, "SLASH_HELP_PRIVACY")

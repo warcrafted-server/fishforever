@@ -25,6 +25,7 @@ Core/SavedVars.lua
 Modules/Recorder.lua
 Modules/ZoneStats.lua
 Modules/Export.lua
+Modules/Community.lua
 Modules/Pools.lua
 UI/PoolPin.xml
 Modules/PoolsMap.lua
@@ -38,6 +39,7 @@ UI/Theme.lua
 UI/BobberButton.lua
 UI/LureButton.lua
 UI/MinimapButton.lua
+UI/Consent.lua
 UI/StatsWindow.lua
 UI/ZonesPopup.lua
 UI/ExportWindow.lua
