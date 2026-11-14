@@ -52,10 +52,14 @@ local function ensureInstallId()
         return
     end
 
-    math.randomseed(math.floor(currentTime() + currentUptime() * 1000))
+    -- This client does not expose math.randomseed; it seeds math.random itself.
+    local seed = math.floor(currentTime() + currentUptime() * 1000)
+    if type(math.randomseed) == "function" then
+        pcall(math.randomseed, seed)
+    end
     local chars = {}
     for index = 1, INSTALL_ID_LENGTH do
-        local position = math.random(1, #HEX)
+        local position = (math.random(1, #HEX) + seed * index) % #HEX + 1
         chars[index] = HEX:sub(position, position)
     end
     db.installId = table.concat(chars)
