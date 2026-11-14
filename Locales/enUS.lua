@@ -183,6 +183,10 @@ local L = {
     DATA_ZONE = "%s: %d casts, %d catches, %d got away, skill %d-%d, %d items",
     DATA_NONE = "No fishing data recorded yet.",
     SLASH_HELP_DATA = "Show the recorded fishing data summary.",
+    EXPORT_TITLE = "Export fishing data",
+    EXPORT_HELP = "Press Ctrl+A then Ctrl+C to copy. Pools: %d · Zones: %d · Items: %d.",
+    EXPORT_EMPTY = "No data to export yet.",
+    SLASH_HELP_EXPORT = "Export your fishing data to copy and share.",
 }
 
 setmetatable(L, {

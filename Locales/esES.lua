@@ -190,6 +190,10 @@ local translations = {
     DATA_ZONE = "%s: %d lanzamientos, %d capturas, %d escapados, pesca %d-%d, %d objetos",
     DATA_NONE = "Aún no hay datos de pesca registrados.",
     SLASH_HELP_DATA = "Muestra el resumen de datos de pesca registrados.",
+    EXPORT_TITLE = "Exportar datos de pesca",
+    EXPORT_HELP = "Pulsa Ctrl+A y luego Ctrl+C para copiar. Bancos: %d · Zonas: %d · Objetos: %d.",
+    EXPORT_EMPTY = "Aún no hay datos para exportar.",
+    SLASH_HELP_EXPORT = "Exporta tus datos de pesca para copiarlos y compartirlos.",
 }
 
 for key, value in pairs(translations) do
