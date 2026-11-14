@@ -218,6 +218,9 @@ local function refresh()
 
     local want = LureButton:WantsToShow()
     if want ~= button:IsShown() then
+        if ns.Log then
+            ns.Log:Record(("Lure button wants %s (best=%s, onPole=%s)"):format(tostring(want), tostring(itemID), tostring(hasLure)))
+        end
         LureButton:ApplyVisibility()
     end
 end
@@ -339,6 +342,12 @@ local function create()
     updateAttributes(true)
     refresh()
     LureButton:ApplyVisibility()
+    -- The bobber button shows and hides with the minimap button and fishing
+    -- mode; the lure button must re-check each time it becomes visible.
+    bobber:HookScript("OnShow", function()
+        refresh()
+        LureButton:ApplyVisibility()
+    end)
     return true
 end
 
@@ -360,6 +369,9 @@ local function setVisible(show)
         return false
     end
     pendingVisibility = nil
+    if ns.Log and button:IsShown() ~= (show and true or false) then
+        ns.Log:Record("Lure button " .. (show and "shown" or "hidden"))
+    end
     button:SetShown(show)
     return true
 end
