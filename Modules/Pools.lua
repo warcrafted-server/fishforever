@@ -4,7 +4,6 @@ local Pools = ns:NewModule("Pools")
 
 local POLL_INTERVAL = 0.25
 local MERGE_DISTANCE = 20
-local SIGHTING_INTERVAL = 10
 
 -- The bobber lands roughly 15-20 yards ahead; 18 is an estimate until data refines it.
 local BOBBER_DISTANCE = 18
@@ -20,6 +19,8 @@ local ticker
 local pollFrame
 local pollElapsed = 0
 local fishing = false
+local castSerial = 0
+local countedIn = setmetatable({}, { __mode = "k" })
 local cleanedLegacyPools = false
 
 local function isSecret(value)
@@ -141,9 +142,11 @@ local function recordPool(pools, mapID, name, normalizedX, normalizedY)
             and type(entry.x) == "number" and type(entry.y) == "number" then
             local dx, dy = entry.x - x, entry.y - y
             if dx * dx + dy * dy <= MERGE_DISTANCE * MERGE_DISTANCE then
-                if now - (entry.lastSeen or 0) < SIGHTING_INTERVAL then
+                -- One sighting per cast, however long the pointer stays on the pool.
+                if countedIn[entry] == castSerial then
                     return
                 end
+                countedIn[entry] = castSerial
                 local seen = entry.seen or 0
                 if seen > 0 then
                     entry.x = math.floor((entry.x * seen + x) / (seen + 1) + 0.5)
@@ -164,7 +167,7 @@ local function recordPool(pools, mapID, name, normalizedX, normalizedY)
         key = mapID .. ":" .. x .. ":" .. y .. ":" .. suffix
         suffix = suffix + 1
     end
-    pools[key] = {
+    local entry = {
         mapID = mapID,
         name = name,
         x = x,
@@ -175,6 +178,8 @@ local function recordPool(pools, mapID, name, normalizedX, normalizedY)
         shared = false,
         cast = true,
     }
+    pools[key] = entry
+    countedIn[entry] = castSerial
 end
 
 local function onPoll()
@@ -332,6 +337,9 @@ end
 ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, _, unit, _, spellID)
     if unit == "player" then
         fishing = isFishingSpell(spellID)
+        if fishing then
+            castSerial = castSerial + 1
+        end
     end
 end)
 
