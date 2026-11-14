@@ -27,3 +27,4 @@ AGENTS.md
 
 # Local development copy of the .toc (AddOns\FishForeverDev junction)
 FishForeverDev.toc
+__pycache__/

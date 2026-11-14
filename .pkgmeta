@@ -19,3 +19,4 @@ ignore:
   - .gitignore
   - UI/Consent.lua
   - tools
+  - datos
