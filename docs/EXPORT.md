@@ -6,7 +6,7 @@
 python tools/exportar_wowdata.py [--savedvariables ARCHIVO ...]
 ```
 
-Salida: una línea JSON `{"ok", "zonas", "bancos", "capturas", "avisos", "ultima_captura"}`. Código de salida 0 si va bien; 1 si falla, con el motivo en stderr.
+Salida: una línea JSON `{"ok", "zonas" (filas exportadas), "zonas_distintas" (`ui_map_id` distintos de esas filas), "bancos", "capturas", "avisos", "ultima_captura"}`. Código de salida 0 si va bien; 1 si falla, con el motivo en stderr.
 
 ## Fuentes
 
@@ -15,7 +15,7 @@ Salida: una línea JSON `{"ok", "zonas", "bancos", "capturas", "avisos", "ultima
 - `datos/exportaciones/*.txt`: cadenas de otros jugadores (se suman). La de `warcrafted` se omite si hay SavedVariables, porque es una copia de ellos.
 - Nombres de zonas y objetos: tablas de wowdata (`datos/db2/`), si el proyecto está en `../../wowdata` (o en `WOWDATA_DIR`). Si no está, los nombres quedan en `null` y se avisa.
 
-## Esquema (`version_esquema` 1)
+## Esquema (`version_esquema` 2)
 
 Cabecera: `version_esquema`, `generado` (UTC), `version_addon`, `ultima_captura` (la última vez que se registró una captura, de los SavedVariables; `null` si no hay), `fuentes`, `avisos`.
 
@@ -23,11 +23,11 @@ Toda fila lleva `origen` (`observado`, `classic` o `manual`), `fecha` y `muestra
 
 | Tabla | Contenido | Origen |
 |---|---|---|
-| `zonas` | `ui_map_id`, `nombre_esES`, `nombre_enUS`, `subzona`, `tipo_agua`, `habilidad_minima`, `habilidad_sin_perdidas` (mínima + margen de 95). Las subzonas más exigentes llevan `subzona` | `classic` |
+| `zonas` | `ui_map_id`, `nombre_esES`, `nombre_enUS`, `subzona_esES`, `subzona_enUS` (nombres oficiales de AreaTable de wowdata; `null` y aviso si no hay), `tipo_agua`, `habilidad_minima`, `habilidad_sin_perdidas` (mínima + margen de 95). Las subzonas más exigentes son filas aparte con `subzona_*` | `classic` |
 | `bancos` | `objeto_id`, `nombre_esES`, `nombre_enUS`, `ui_map_id`, `x`, `y` (0-100), `veces_visto`, `ultima_fecha` | `observado` |
 | `lanzamientos_habilidad` | por zona, nivel de pesca y cebo: `lanzamientos`, `capturas`, `escapes`, `cebo`, `cebo_encantamiento_id` | `observado` |
 | `capturas_zona` | `ui_map_id`, `item_id`, nombres, `veces_capturado`, `lanzamientos_zona` (total de la zona, no del objeto), `habilidad_min`, `habilidad_max`, `con_cebo` | `observado` |
-| `cebos` | `item_id`, nombres, `bonificacion_pesca`, `duracion_segundos` | `classic` (el 6529, `manual`) |
+| `cebos` | `item_id`, nombres, `bonificacion_pesca`, `duracion_segundos` | `classic`; `id_verificado_forever` indica si el ID está comprobado en el cliente (solo el 6529), sin cambiar el origen de bonificación y duración |
 | `capturas_banco`, `peces_por_hora`, `misiones_eventos`, `instructores`, `vendedores`, `recetas_pescado` | vacías: el addon no las registra todavía | |
 
 Límites conocidos, que se dejan en `null` en lugar de inventarlos:
@@ -40,3 +40,4 @@ Límites conocidos, que se dejan en `null` en lugar de inventarlos:
 ## Historial del esquema
 
 - 1: versión inicial.
+- 2: `zonas.subzona` pasa a `subzona_esES` y `subzona_enUS`; `cebos` añade `id_verificado_forever` y el 6529 pasa de `manual` a `classic`; el resumen cuenta filas en `zonas` y añade `zonas_distintas`.

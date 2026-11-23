@@ -5,6 +5,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-11-23
+
+### Cambiado
+
+- Exportación a wowdata, esquema 2: `zonas.subzona` pasa a `subzona_esES` y `subzona_enUS` con nombres oficiales de AreaTable; los cebos llevan `id_verificado_forever` y el 6529 pasa de origen `manual` a `classic`; el resumen cuenta las filas exportadas de `zonas` y añade `zonas_distintas`. Cambio incompatible del esquema, menor por estar antes de 1.0.
+
 ## [0.9.0] - 2026-11-23
 
 ### Añadido

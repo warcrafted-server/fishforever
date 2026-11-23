@@ -11,6 +11,8 @@ La publicación es diaria y escalonada: una novedad probada en el juego por entr
 
 ## Media prioridad
 
+- Registrar el id del objeto de los bancos de peces cuando el addon los ve, para que `bancos.objeto_id` de la exportación a wowdata deje de ser `null`.
+
 - Pescar con el ratón: doble clic derecho en el agua para lanzar y clic derecho para recoger, opcional y desactivado por defecto.
 - Configurar `luacheck`.
 

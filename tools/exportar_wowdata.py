@@ -21,7 +21,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 OUT_DIR = os.path.join(ROOT, "datos", "export")
 OUT_FILE = os.path.join(OUT_DIR, "fishforever.json")
 ACCOUNT_GLOB = r"C:\Wow\World of Warcraft\_forever_\WTF\Account\*\SavedVariables\FishForever.lua"
-VERSION_ESQUEMA = 1
+VERSION_ESQUEMA = 2
 MERGE_DISTANCE = 20
 HASH_BASE, HASH_MOD = 131, 4294967291
 AUTHOR_SOURCE = "warcrafted"  # su exportación es una copia de los SavedVariables del autor
@@ -197,9 +197,9 @@ def lures():
             "item_id": int(item), "nombre_esES": None, "nombre_enUS": None,
             "bonificacion_pesca": int(bonus),
             "duracion_segundos": int(duration.group(1)) if duration else None,
-            "origen": "manual" if ok else "classic", "fecha": None, "muestras": None,
-            "nota": "ID verificado en el cliente de Forever; bonificación y duración de Classic"
-            if ok else "ID y bonificación de WoW Classic sin verificar en Forever",
+            "id_verificado_forever": bool(ok),
+            "origen": "classic", "fecha": None, "muestras": None,
+            "nota": "bonificación y duración de WoW Classic sin verificar en Forever",
         })
     return rows
 
@@ -322,6 +322,27 @@ def wowdata_dir():
     return None
 
 
+def area_names(wanted):
+    """{nombre enUS: nombre esES} de AreaTable; None si hay varias áreas con ese nombre y difieren."""
+    home = wowdata_dir()
+    result = {}
+    if not home or not wanted:
+        return result
+    path = os.path.join(home, "datos", "db2", "AreaTable.jsonl")
+    if not os.path.exists(path):
+        return result
+    seen = {}
+    with io.open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if not any(('"AreaName_lang":"%s"' % w) in line for w in wanted):
+                continue
+            row = json.loads(line)
+            seen.setdefault(row.get("AreaName_lang"), set()).add(row.get("AreaName_lang_esES"))
+    for en, es in seen.items():
+        result[en] = next(iter(es)) if len(es) == 1 else None
+    return result
+
+
 def scan(path, wanted, key_of, fields):
     """Devuelve {id: {campo: valor}} leyendo un jsonl línea a línea sin cargar todo."""
     found = {}
@@ -396,19 +417,30 @@ def build(saved_paths):
         row = item_names.get(item_id) or {}
         return row.get("Display_lang_esES" if lang == "esES" else "Display_lang")
 
+    areas = area_names({n for _, _, n in harder if n})
+
+    def subzone(name):
+        if not name:
+            return None, None
+        es = areas.get(name)
+        if es is None:
+            avisos.append("subzona «%s» sin nombre oficial en AreaTable: esES vacío" % name)
+        return es, name
+
     zonas = []
     for map_id in sorted(min_skill):
         zonas.append({
             "ui_map_id": map_id, "nombre_esES": zname(map_id, "esES"), "nombre_enUS": zname(map_id, "enUS"),
-            "subzona": None, "tipo_agua": None,
+            "subzona_esES": None, "subzona_enUS": None, "tipo_agua": None,
             "habilidad_minima": min_skill[map_id],
             "habilidad_sin_perdidas": min_skill[map_id] + margin if margin is not None else None,
             "origen": "classic", "fecha": None, "muestras": None,
         })
     for map_id, skill, name in harder:
+        sub_es, sub_en = subzone(name)
         zonas.append({
             "ui_map_id": map_id, "nombre_esES": zname(map_id, "esES"), "nombre_enUS": zname(map_id, "enUS"),
-            "subzona": name or None, "tipo_agua": None,
+            "subzona_esES": sub_es, "subzona_enUS": sub_en, "tipo_agua": None,
             "habilidad_minima": skill,
             "habilidad_sin_perdidas": skill + margin if margin is not None else None,
             "origen": "classic", "fecha": None, "muestras": None,
@@ -459,8 +491,7 @@ def build(saved_paths):
         "recetas_pescado": [],
         "avisos": avisos,
     }
-    all_zones = map_ids
-    summary = {"ok": True, "zonas": len(all_zones), "bancos": len(bancos),
+    summary = {"ok": True, "zonas": len(zonas), "zonas_distintas": len({z["ui_map_id"] for z in zonas}), "bancos": len(bancos),
                "capturas": sum(catch_totals.values()), "avisos": avisos, "ultima_captura": iso(last_catch)}
     return doc, summary
 
