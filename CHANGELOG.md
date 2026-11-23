@@ -5,6 +5,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-11-23
+
+### Añadido
+
+- `tools/exportar_wowdata.py`: exporta zonas, bancos, lanzamientos por nivel de pesca, capturas y cebos a `datos/export/fishforever.json` para wowdata, sin interacción. Esquema `version_esquema` 1 documentado en `docs/EXPORT.md`; cada fila indica su origen (`observado`, `classic` o `manual`).
+
 ## [0.8.0] - 2026-11-21
 
 ### Añadido
