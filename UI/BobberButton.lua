@@ -13,6 +13,7 @@ local RESULT_TIME = 2
 
 local L = ns.L
 local Theme = ns.UI.Theme
+local BobberSkins = ns.UI.BobberSkins
 local palette = Theme.palette
 
 local BobberButton = ns:NewModule("BobberButton")
@@ -20,10 +21,11 @@ local BobberButton = ns:NewModule("BobberButton")
 _G["BINDING_HEADER_FISHFOREVER"] = L.ADDON_NAME
 _G["BINDING_NAME_" .. BINDING] = L.BINDING_CAST_LOOT
 
-local button, cooldown, status
+local button
 local channel -- { startTime, endTime } in seconds while fishing
 local bobberOut = false
 local resultUntil = 0
+local resultPhase, resultText, resultColor
 local pendingShown
 
 local function fishingSpell()
@@ -75,13 +77,6 @@ local function lootHint()
     return key and L.STATUS_LOOT_KEY:format(key) or L.STATUS_LOOT_MOUSE
 end
 
-local function setStatus(text, color)
-    status:SetText(text or "")
-    if color then
-        status:SetTextColor(color[1], color[2], color[3])
-    end
-end
-
 -- Override bindings are protected: only touched out of combat.
 -- The key that cast is still held when its binding is swapped to
 -- INTERACTTARGET (and back after looting), so the button never sees the key
@@ -116,44 +111,31 @@ local function disarmLoot()
     releasePressed()
 end
 
-local function showResult(text, color)
+local function showResult(phase, text, color)
     resultUntil = GetTime() + RESULT_TIME
-    setStatus(text, color)
-end
-
-local function flashCatch()
-    local alert = ns.db and ns.db.settings.alert
-    if alert and alert.flash == false then
-        return
-    end
-    if not (button and button.Flash) then
-        return
-    end
-    button.Flash:Show()
-    if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
-        C_Timer.After(0.3, function()
-            if button and button.Flash then
-                button.Flash:Hide()
-            end
-        end)
-    else
-        button.Flash:Hide()
-    end
+    resultPhase, resultText, resultColor = phase, text, color
 end
 
 local function refresh()
     local now = GetTime()
+    local state
     if channel then
         local total = channel.endTime - channel.startTime
         local remaining = total > 0 and math.max(0, (channel.endTime - now) / total) or 0
-        local color = Theme:TimerColor(remaining)
-        if cooldown then
-            cooldown:SetSwipeColor(color[1], color[2], color[3], 0.75)
-        end
-        setStatus(lootHint(), color)
-    elseif now >= resultUntil then
-        setStatus("")
+        state = {
+            phase = "fishing",
+            fraction = remaining,
+            seconds = math.max(0, channel.endTime - now),
+            color = Theme:TimerColor(remaining),
+            hint = lootHint(),
+        }
+    elseif resultPhase and now < resultUntil then
+        state = { phase = resultPhase, hint = resultText, color = resultColor }
+    else
+        resultPhase = nil
+        state = { phase = "idle" }
     end
+    BobberSkins:Update(button, state)
 end
 
 local function savePosition()
@@ -178,7 +160,7 @@ end
 local function create()
     local cfg = ns.db.settings.button
 
-    button = CreateFrame("Button", BUTTON_NAME, UIParent, "ActionButtonTemplate,SecureActionButtonTemplate")
+    button = CreateFrame("Button", BUTTON_NAME, UIParent, "SecureActionButtonTemplate")
     button:SetScale(1.15 * (cfg.scale or 1))
     button:SetPoint(cfg.point or "CENTER", UIParent, cfg.point or "CENTER", cfg.x or 0, cfg.y or -150)
     button:SetFrameStrata("MEDIUM")
@@ -189,47 +171,6 @@ local function create()
     -- Left button only: a generic "type" would also cast on right click,
     -- which is reserved for toggling fishing mode.
     setCastAction()
-
-    local icon = button.icon
-    if not icon then
-        icon = button:CreateTexture(nil, "ARTWORK")
-        icon:SetPoint("TOPLEFT", 2, -2)
-        icon:SetPoint("BOTTOMRIGHT", -2, 2)
-    end
-    icon:SetTexture(136245)
-
-    cooldown = button.cooldown
-    if cooldown then
-        cooldown:SetDrawEdge(false)
-        cooldown:SetReverse(true)
-        cooldown:SetHideCountdownNumbers(false)
-    end
-
-    status = button:CreateFontString(nil, "OVERLAY")
-    Theme:SetFont(status, "GameFontNormalSmall", "label")
-    status:SetShadowOffset(1, -1)
-    status:SetShadowColor(0, 0, 0, 1)
-    status:SetPoint("TOP", button, "BOTTOM", 0, -4)
-
-    if button.Count then
-        button.Count:Hide()
-    end
-    -- The native mouseover frame is very bright; keep it as a hint only.
-    local highlight = button:GetHighlightTexture()
-    if highlight then
-        highlight:SetAlpha(0.35)
-    end
-    if button.Name then
-        button.Name:Hide()
-    end
-
-    if button.HotKey then
-        local function updateHotKey()
-            button.HotKey:SetText(keyLabel())
-        end
-        updateHotKey()
-        ns:RegisterEvent("UPDATE_BINDINGS", updateHotKey)
-    end
 
     button:HookScript("OnClick", function(_, mouse, down)
         if mouse == "RightButton" and not down then
@@ -250,6 +191,17 @@ local function create()
         GameTooltip:Hide()
     end)
     button:SetScript("OnUpdate", refresh)
+
+    -- The skin hooks OnEnter/OnLeave for its mouseover highlight, so the
+    -- tooltip scripts above must exist before building it.
+    BobberSkins:Build(button)
+    BobberSkins:Apply(button, cfg.style)
+
+    local function updateHotKey()
+        button.HotKey:SetText(keyLabel())
+    end
+    updateHotKey()
+    ns:RegisterEvent("UPDATE_BINDINGS", updateHotKey)
 
     button:SetShown(cfg.shown)
     BobberButton:ApplyLook()
@@ -280,11 +232,11 @@ end
 
 function BobberButton:ApplyLook()
     local cfg = ns.db and ns.db.settings and ns.db.settings.button
-    if status then
+    if button and button.status then
         if cfg and cfg.statusText == false then
-            status:Hide()
+            button.status:Hide()
         else
-            status:Show()
+            button.status:Show()
         end
     end
     if button and button.HotKey then
@@ -337,8 +289,8 @@ ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, _, unit, _, spellID
     local _, _, _, startMS, endMS = UnitChannelInfo("player")
     if type(startMS) == "number" and type(endMS) == "number" then
         channel = { startTime = startMS / 1000, endTime = endMS / 1000 }
-        if cooldown then
-            cooldown:SetCooldown(channel.startTime, channel.endTime - channel.startTime)
+        if button and button.cooldown then
+            button.cooldown:SetCooldown(channel.startTime, channel.endTime - channel.startTime)
         end
     else
         channel = { startTime = GetTime(), endTime = GetTime() + 30 }
@@ -351,8 +303,8 @@ ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP", function(_, _, unit, _, spellID)
         return
     end
     channel = nil
-    if cooldown then
-        cooldown:Clear()
+    if button and button.cooldown then
+        button.cooldown:Clear()
     end
     disarmLoot()
 end)
@@ -376,14 +328,13 @@ end)
 
 ns:RegisterEvent("LOOT_OPENED", function()
     if type(IsFishingLoot) == "function" and IsFishingLoot() then
-        showResult(L.STATUS_CAUGHT, palette.ok)
-        flashCatch()
+        showResult("caught", L.STATUS_CAUGHT, palette.ok)
     end
 end)
 
 ns:RegisterEvent("UI_INFO_MESSAGE", function(_, _, _, message)
     if ERR_FISH_ESCAPED and message == ERR_FISH_ESCAPED then
-        showResult(L.STATUS_ESCAPED, palette.missing)
+        showResult("escaped", L.STATUS_ESCAPED, palette.missing)
     end
 end)
 
