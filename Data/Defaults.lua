@@ -49,6 +49,7 @@ ns.defaults = {
             scale = 1,
             statusText = true,
             hotkey = true,
+            style = "ring",
             showInFishingMode = false,
         },
         alert = {
