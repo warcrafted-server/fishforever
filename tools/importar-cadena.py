@@ -26,7 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 OUT_DIR = os.path.join(ROOT, "datos", "exportaciones")
 SUMMARY = os.path.join(ROOT, "datos", "resumen.md")
-UIMAP = os.path.join(os.path.dirname(ROOT), "wowdata", "datos", "db2", "UiMap.jsonl")
+UIMAP_CANDIDATES = [os.path.join(base, "wowdata", "datos", "db2", "UiMap.jsonl")
+                    for base in (os.path.dirname(ROOT), os.path.dirname(os.path.dirname(ROOT)))]
 HASH_BASE, HASH_MOD = 131, 4294967291
 BAND = 10
 
@@ -76,8 +77,9 @@ def records(body):
 
 def zone_names():
     names = {}
-    if os.path.exists(UIMAP):
-        for line in io.open(UIMAP, encoding="utf-8"):
+    uimap = next((p for p in UIMAP_CANDIDATES if os.path.exists(p)), None)
+    if uimap:
+        for line in io.open(uimap, encoding="utf-8"):
             row = json.loads(line)
             names[row["ID"]] = row.get("Name_lang") or str(row["ID"])
     return names

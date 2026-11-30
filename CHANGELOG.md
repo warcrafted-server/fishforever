@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- `tools/importar-cadena.py` vuelve a encontrar `wowdata` en `Projectes/Wow/` y el resumen de datos muestra otra vez los nombres de zona en lugar de «?».
+
 ## [0.10.1] - 2026-11-25
 
 ### Corregido
