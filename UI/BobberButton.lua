@@ -27,6 +27,37 @@ local bobberOut = false
 local resultUntil = 0
 local resultPhase, resultText, resultColor
 local pendingShown
+local pendingStyle
+
+local STYLE_NAMES = {
+    ring = "STYLE_RING",
+    bar = "STYLE_BAR",
+    square = "STYLE_SQUARE",
+}
+
+local STYLE_ALIASES = {
+    ring = "ring",
+    bar = "bar",
+    square = "square",
+    anillo = "ring",
+    barra = "bar",
+    cuadrado = "square",
+}
+
+local function styleName(style)
+    local key = STYLE_NAMES[style]
+    return key and L[key] or style
+end
+
+local function applyStyleNow(style)
+    if button then
+        BobberSkins:Apply(button, style)
+    end
+    local lure = ns.UI and ns.UI.LureButton
+    if lure and type(lure.ApplyStyle) == "function" then
+        lure:ApplyStyle(style)
+    end
+end
 
 local function fishingSpell()
     if C_Spell and C_Spell.GetSpellName then
@@ -230,6 +261,24 @@ function BobberButton:ApplyScale()
     return true
 end
 
+function BobberButton:ApplyStyle(style)
+    if type(style) ~= "string" or not STYLE_NAMES[style] then
+        style = "ring"
+    end
+    local cfg = ns.db and ns.db.settings and ns.db.settings.button
+    if cfg then
+        cfg.style = style
+    end
+    if InCombatLockdown() then
+        pendingStyle = style
+        ns:Print(L.MSG_NOT_IN_COMBAT_STYLE)
+        return false
+    end
+    pendingStyle = nil
+    applyStyleNow(style)
+    return true
+end
+
 function BobberButton:ApplyLook()
     local cfg = ns.db and ns.db.settings and ns.db.settings.button
     if button and button.status then
@@ -324,6 +373,11 @@ ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
         pendingShown = nil
         applyShown(shown)
     end
+    if pendingStyle then
+        local style = pendingStyle
+        pendingStyle = nil
+        applyStyleNow(style)
+    end
 end)
 
 ns:RegisterEvent("LOOT_OPENED", function()
@@ -347,3 +401,16 @@ ns:RegisterSlashCommand("lock", function()
     cfg.locked = not cfg.locked
     ns:Print(cfg.locked and L.MSG_LOCKED or L.MSG_UNLOCKED)
 end, "SLASH_HELP_LOCK")
+
+ns:RegisterSlashCommand("style", function(argument)
+    local style = STYLE_ALIASES[strlower(strtrim(argument or ""))]
+    if not style then
+        local cfg = ns.db and ns.db.settings and ns.db.settings.button
+        ns:Print(L.MSG_STYLE_CURRENT:format(styleName(cfg and cfg.style or "ring")))
+        return
+    end
+    BobberButton:ApplyStyle(style)
+    if not InCombatLockdown() then
+        ns:Print(L.MSG_STYLE_SET:format(styleName(style)))
+    end
+end, "SLASH_HELP_STYLE")

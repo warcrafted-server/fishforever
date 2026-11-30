@@ -14,6 +14,7 @@ Fishing addon for **WoW Forever**: one-touch bobber button, tackle box with lure
 - **Lures with one press:** the lure button (or its key) applies the best lure in your bags and shows its time left; it warns you when it runs out.
 - **Hear the bite:** while fishing, sound effects go up and music and ambience go down.
 - **Native look:** action buttons like the ones on your bars (key, time sweep, flash on catch), plus a **minimap button**.
+- **Three button styles:** ring, bar and polished square, with the lure button built into each one (in Options or with `/ff style`).
 - **Zone and skill advisor** (`/ff zone`): whether you can fish where you are and which zones to try.
 - **Native options panel** (`/ff options`) with every setting.
 - **Bag warning** when you cast with few free slots.
@@ -48,6 +49,7 @@ Left-click the minimap button to show or hide the floating button; Shift + drag 
 | `/ff fish` | Toggle fishing mode |
 | `/ff button` | Show or hide the floating button |
 | `/ff lock` | Lock or unlock its position |
+| `/ff style` ring, bar or square | Choose the floating button style (also in Options) |
 | `/ff sound` | Toggle the sound boost |
 | `/ff minimap` | Show or hide the minimap button |
 | `/ff zone` | Fishing advice for the current zone at your skill |
