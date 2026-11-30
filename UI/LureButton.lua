@@ -184,12 +184,25 @@ local function refresh()
         hasLure, remaining = lure:GetActive()
     end
 
+    local barStyle = button.lureSkin and button.lureSkin.style == "bar"
+    local timeBar = button.timeBar
     if pole and hasLure then
         local duration = lure and lure:Duration() or 0
         local fraction = duration > 0 and remaining / duration or 0
         local color = Theme:TimerColor(fraction)
         timerText:SetText(formatRemaining(remaining))
         timerText:SetTextColor(color[1], color[2], color[3])
+
+        if timeBar then
+            if barStyle then
+                local barColor = remaining < 60 and palette.missing or palette.sectionLabel
+                timeBar:SetValue(fraction)
+                timeBar:SetStatusBarColor(barColor[1], barColor[2], barColor[3])
+                timeBar:Show()
+            else
+                timeBar:Hide()
+            end
+        end
 
         local cooldown = button.cooldown
         if cooldown and duration > 0 then
@@ -200,10 +213,18 @@ local function refresh()
                 cooldownStart = start
                 cooldown:SetCooldown(start, duration)
             end
-            cooldown:SetSwipeColor(color[1], color[2], color[3], SWIPE_ALPHA)
+            if barStyle then
+                -- The lure bar carries the colour in bar style.
+                cooldown:SetSwipeColor(0, 0, 0, 0.6)
+            else
+                cooldown:SetSwipeColor(color[1], color[2], color[3], SWIPE_ALPHA)
+            end
         end
     else
         timerText:SetText("")
+        if timeBar then
+            timeBar:Hide()
+        end
         if button.cooldown then
             button.cooldown:Clear()
         end
