@@ -13,17 +13,26 @@ local SQUARE_SIZE = 46
 local RING_SIZE = 52
 local RING_ICON_SIZE = 38
 local RING_RIM_SIZE = 42
-local BAR_WIDTH = 200
-local BAR_HEIGHT = 36
+local BAR_WIDTH = 240
+local BAR_HEIGHT = 44
 local BAR_FACE_SIZE = 36
-local BAR_STATUS_HEIGHT = 22
+local BAR_FACE_INSET = 4
+local BAR_ICON_INSET = 1
+local BAR_MIDDLE_GAP = 8
+local BAR_RIGHT_RESERVE = 48
+local BAR_MIDDLE_LEFT = BAR_FACE_INSET + BAR_FACE_SIZE + BAR_MIDDLE_GAP
+local BAR_CAST_TOP = -21
+local BAR_CAST_HEIGHT = 9
+local BAR_LURE_TOP = -34
+local BAR_LURE_HEIGHT = 4
+local BAR_TEXT_TOP = -6
 local ICON_ID = 136245
 local ICON_INSET = 3
 local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local FLASH_ATLAS = "UI-HUD-ActionBar-IconFrame-Flash"
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
-local STATUS_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
+local SPARK_TEXTURE = "Interface\\CastingBar\\UI-CastingBar-Spark"
 local IDLE_TRACK_ALPHA = 0.35
 local ACTIVE_TRACK_ALPHA = 0.55
 local RING_SWIPE_ALPHA = 0.9
@@ -33,6 +42,7 @@ local LURE_RING_ICON = 18
 local LURE_RING_RIM = 20
 local LURE_GLOW_SIZE = 30
 local LURE_BAR_SIZE = 36
+local LURE_BAR_GLOW_SIZE = LURE_BAR_SIZE + 6
 local LURE_SQUARE_SIZE = 26
 local LURE_GLOW_COLOR = { 1, 0.82, 0.2 }
 
@@ -43,16 +53,16 @@ local function setAtlas(texture, name)
     return pcall(texture.SetAtlas, texture, name) == true
 end
 
--- A plain 1px frame built from four textures for clients without the atlas.
-local function createFallbackBorder(parent)
-    local color = palette.panelBorder
+-- A plain 1px frame built from four textures, used when the atlas is missing
+-- and for the thin borders the bar style draws.
+local function createBorder(parent, color, alpha)
     local size = (Theme.backdrop and Theme.backdrop.edgeSize) or 1
     local edges = {}
     local sides = { "TOP", "BOTTOM", "LEFT", "RIGHT" }
     for index = 1, #sides do
         local side = sides[index]
         local texture = parent:CreateTexture(nil, "OVERLAY")
-        texture:SetColorTexture(color[1], color[2], color[3], 1)
+        texture:SetColorTexture(color[1], color[2], color[3], alpha or 1)
         if side == "TOP" or side == "BOTTOM" then
             texture:SetHeight(size)
             texture:SetPoint(side .. "LEFT", parent, side .. "LEFT", 0, 0)
@@ -65,6 +75,42 @@ local function createFallbackBorder(parent)
         edges[#edges + 1] = texture
     end
     return edges
+end
+
+local function createFallbackBorder(parent)
+    return createBorder(parent, palette.panelBorder, 1)
+end
+
+local function setEdgesShown(edges, shown)
+    if not edges then
+        return
+    end
+    for index = 1, #edges do
+        if shown then
+            edges[index]:Show()
+        else
+            edges[index]:Hide()
+        end
+    end
+end
+
+-- Panel background, border and inner line: bar style only.
+local function setPanelShown(skin, shown)
+    if skin.panelBg then
+        if shown then
+            skin.panelBg:Show()
+        else
+            skin.panelBg:Hide()
+        end
+    end
+    setEdgesShown(skin.panelEdges, shown)
+    if skin.panelLine then
+        if shown then
+            skin.panelLine:Show()
+        else
+            skin.panelLine:Hide()
+        end
+    end
 end
 
 local function hideBorder(skin)
@@ -103,6 +149,9 @@ local function hideBar(skin)
     if skin.barTime then
         skin.barTime:Hide()
     end
+    if skin.spark then
+        skin.spark:Hide()
+    end
 end
 
 local function showBar(skin)
@@ -120,6 +169,24 @@ local function showBar(skin)
     if skin.barTime then
         skin.barTime:Show()
     end
+end
+
+-- A vertical gradient gives the cast bar some depth; older clients fall back
+-- to a flat fill.
+local function applyBarColor(bar, color)
+    local texture = type(bar.GetStatusBarTexture) == "function" and bar:GetStatusBarTexture()
+    if texture and type(texture.SetGradient) == "function" and type(CreateColor) == "function" then
+        local top = CreateColor(color[1], color[2], color[3], 1)
+        local bottom = CreateColor(color[1] * 0.55, color[2] * 0.55, color[3] * 0.55, 1)
+        local ok = pcall(texture.SetGradient, texture, "VERTICAL", bottom, top)
+        if not ok then
+            ok = pcall(texture.SetGradient, texture, bottom, top)
+        end
+        if ok then
+            return
+        end
+    end
+    bar:SetStatusBarColor(color[1], color[2], color[3])
 end
 
 -- The flash lives on a different texture per style so the square one keeps
@@ -147,6 +214,24 @@ function BobberSkins:Build(button)
     track:SetVertexColor(0, 0, 0, ACTIVE_TRACK_ALPHA)
     track:Hide()
     skin.track = track
+
+    -- Bar style: one panel holds the icon, the text row and both bars.
+    local panelBg = button:CreateTexture(nil, "BACKGROUND", nil, -8)
+    panelBg:SetColorTexture(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 0.9)
+    panelBg:SetAllPoints(button)
+    panelBg:Hide()
+    skin.panelBg = panelBg
+
+    skin.panelEdges = createBorder(button, palette.windowBorder, 1)
+    setEdgesShown(skin.panelEdges, false)
+
+    local panelLine = button:CreateTexture(nil, "BACKGROUND", nil, 1)
+    panelLine:SetColorTexture(1, 1, 1, 0.06)
+    panelLine:SetHeight(1)
+    panelLine:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -1)
+    panelLine:SetPoint("TOPRIGHT", button, "TOPRIGHT", -1, -1)
+    panelLine:Hide()
+    skin.panelLine = panelLine
 
     local face = CreateFrame("Frame", nil, button)
     face:SetAllPoints(button)
@@ -182,6 +267,10 @@ function BobberSkins:Build(button)
         skin.edges = createFallbackBorder(face)
     end
 
+    -- Thin border the bar style uses instead of the action-button atlas.
+    skin.faceEdges = createBorder(face, palette.primaryBorder, 0.9)
+    setEdgesShown(skin.faceEdges, false)
+
     local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
     cooldown:SetFrameLevel(level + 2)
     cooldown:SetDrawEdge(true)
@@ -193,23 +282,28 @@ function BobberSkins:Build(button)
     -- Bar style: a status bar to the right of a square icon, hidden in the rest.
     local bar = CreateFrame("StatusBar", nil, button)
     bar:SetFrameLevel(level + 1)
-    bar:SetStatusBarTexture(STATUS_BAR_TEXTURE)
+    bar:SetStatusBarTexture(WHITE_TEXTURE)
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(0)
-    bar:SetHeight(BAR_STATUS_HEIGHT)
+    bar:SetHeight(BAR_CAST_HEIGHT)
     bar:Hide()
     skin.bar = bar
 
     local barBg = bar:CreateTexture(nil, "BACKGROUND")
-    barBg:SetColorTexture(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 0.85)
+    barBg:SetColorTexture(0, 0, 0, 0.55)
     barBg:SetAllPoints(bar)
     barBg:Hide()
     skin.barBg = barBg
 
     skin.barEdges = createFallbackBorder(bar)
-    for index = 1, #skin.barEdges do
-        skin.barEdges[index]:Hide()
-    end
+    setEdgesShown(skin.barEdges, false)
+
+    local spark = bar:CreateTexture(nil, "OVERLAY")
+    spark:SetTexture(SPARK_TEXTURE)
+    spark:SetBlendMode("ADD")
+    spark:SetSize(12, 22)
+    spark:Hide()
+    skin.spark = spark
 
     -- Hotkey, status, flash and highlight sit above the swipe.
     local overlay = CreateFrame("Frame", nil, button)
@@ -303,6 +397,14 @@ function BobberSkins:Apply(button, style)
     end
     skin.style = style
 
+    local barStyle = style == "bar"
+    -- Panel pieces and the thin face border belong to the bar skin only.
+    setPanelShown(skin, barStyle)
+    setEdgesShown(skin.faceEdges, barStyle)
+    if skin.spark then
+        skin.spark:Hide()
+    end
+
     local face = skin.face
     local icon = skin.icon
     local cooldown = skin.cooldown
@@ -362,6 +464,13 @@ function BobberSkins:Apply(button, style)
         hotkey:ClearAllPoints()
         hotkey:SetPoint("BOTTOM", face, "BOTTOM", 0, 7)
         hotkey:SetJustifyH("CENTER")
+        hotkey:SetAlpha(1)
+        local hotkeyCfg = ns.db and ns.db.settings and ns.db.settings.button
+        if not (hotkeyCfg and hotkeyCfg.hotkey == false) then
+            hotkey:Show()
+        else
+            hotkey:Hide()
+        end
 
         status:ClearAllPoints()
         status:SetPoint("TOP", button, "BOTTOM", 0, -4)
@@ -388,15 +497,15 @@ function BobberSkins:Apply(button, style)
         face:SetFrameLevel(level + 1)
         face:ClearAllPoints()
         face:SetSize(BAR_FACE_SIZE, BAR_FACE_SIZE)
-        face:SetPoint("LEFT", button, "LEFT", 0, 0)
+        face:SetPoint("LEFT", button, "LEFT", BAR_FACE_INSET, 0)
 
         skin.rim:Hide()
-        showBorder(skin)
+        hideBorder(skin)
 
         icon:ClearAllPoints()
-        icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
-        icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
-        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetPoint("TOPLEFT", face, "TOPLEFT", BAR_ICON_INSET, -BAR_ICON_INSET)
+        icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -BAR_ICON_INSET, BAR_ICON_INSET)
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         icon:SetDrawLayer("ARTWORK", 0)
 
         local mask = skin.iconMask
@@ -407,24 +516,33 @@ function BobberSkins:Apply(button, style)
             skin.masked = false
         end
 
+        -- The status line already names the key.
         hotkey:ClearAllPoints()
-        hotkey:SetPoint("TOPRIGHT", face, "TOPRIGHT", -1, -2)
-        hotkey:SetJustifyH("RIGHT")
+        hotkey:Hide()
+        hotkey:SetAlpha(0)
 
         local bar = skin.bar
         bar:ClearAllPoints()
-        bar:SetPoint("LEFT", face, "RIGHT", 4, 0)
-        bar:SetPoint("RIGHT", button, "RIGHT", 0, 0)
-        bar:SetHeight(BAR_STATUS_HEIGHT)
+        bar:SetPoint("TOPLEFT", button, "TOPLEFT", BAR_MIDDLE_LEFT, BAR_CAST_TOP)
+        bar:SetPoint("TOPRIGHT", button, "TOPRIGHT", -BAR_RIGHT_RESERVE, BAR_CAST_TOP)
+        bar:SetHeight(BAR_CAST_HEIGHT)
         showBar(skin)
+
+        local spark = skin.spark
+        local fill = type(bar.GetStatusBarTexture) == "function" and bar:GetStatusBarTexture()
+        if spark and fill then
+            spark:ClearAllPoints()
+            spark:SetPoint("CENTER", fill, "RIGHT", 0, 0)
+        end
 
         local barTime = skin.barTime
         barTime:ClearAllPoints()
-        barTime:SetPoint("RIGHT", bar, "RIGHT", -6, 0)
+        barTime:SetPoint("TOPRIGHT", button, "TOPRIGHT", -BAR_RIGHT_RESERVE, BAR_TEXT_TOP)
+        barTime:SetJustifyH("RIGHT")
 
         status:ClearAllPoints()
-        status:SetPoint("LEFT", bar, "LEFT", 6, 0)
-        status:SetPoint("RIGHT", barTime, "LEFT", -4, 0)
+        status:SetPoint("TOPLEFT", button, "TOPLEFT", BAR_MIDDLE_LEFT, BAR_TEXT_TOP)
+        status:SetPoint("TOPRIGHT", barTime, "TOPLEFT", -4, 0)
         status:SetJustifyH("LEFT")
 
         local flash = skin.flash
@@ -480,6 +598,13 @@ function BobberSkins:Apply(button, style)
         hotkey:ClearAllPoints()
         hotkey:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -2)
         hotkey:SetJustifyH("RIGHT")
+        hotkey:SetAlpha(1)
+        local hotkeyCfg = ns.db and ns.db.settings and ns.db.settings.button
+        if not (hotkeyCfg and hotkeyCfg.hotkey == false) then
+            hotkey:Show()
+        else
+            hotkey:Hide()
+        end
 
         status:ClearAllPoints()
         status:SetPoint("TOP", button, "BOTTOM", 0, -4)
@@ -578,7 +703,17 @@ function BobberSkins:Update(button, state)
             timeText:SetText("")
         end
         if barColor then
-            bar:SetStatusBarColor(barColor[1], barColor[2], barColor[3])
+            applyBarColor(bar, barColor)
+        end
+
+        local spark = skin.spark
+        if spark then
+            local fraction = tonumber(state.fraction) or 0
+            if phase == "fishing" and fraction > 0.01 and fraction < 0.99 then
+                spark:Show()
+            else
+                spark:Hide()
+            end
         end
     elseif skin.status then
         skin.status:SetText(state.hint or "")
@@ -639,6 +774,23 @@ function BobberSkins:BuildLure(lureButton)
     skin.ringGlow = ringGlow
     skin.ringGlowAnim = ringGlowAnim
 
+    -- Bar reminder glow: a square halo that extends past the lure cell.
+    local barGlow = lureButton:CreateTexture(nil, "BACKGROUND", nil, -1)
+    barGlow:SetTexture(WHITE_TEXTURE)
+    barGlow:SetVertexColor(LURE_GLOW_COLOR[1], LURE_GLOW_COLOR[2], LURE_GLOW_COLOR[3])
+    barGlow:SetBlendMode("ADD")
+    barGlow:SetSize(LURE_BAR_GLOW_SIZE, LURE_BAR_GLOW_SIZE)
+    barGlow:Hide()
+    local barGlowAnim = barGlow:CreateAnimationGroup()
+    barGlowAnim:SetLooping("BOUNCE")
+    local barFade = barGlowAnim:CreateAnimation("Alpha")
+    barFade:SetFromAlpha(0.25)
+    barFade:SetToAlpha(0.9)
+    barFade:SetDuration(0.9)
+    barFade:SetSmoothing("IN_OUT")
+    skin.barGlow = barGlow
+    skin.barGlowAnim = barGlowAnim
+
     local face = CreateFrame("Frame", nil, lureButton)
     face:SetAllPoints(lureButton)
     face:SetFrameLevel(level + 1)
@@ -672,12 +824,33 @@ function BobberSkins:BuildLure(lureButton)
         skin.edges = createFallbackBorder(face)
     end
 
+    -- Thin border the bar style uses instead of the action-button atlas.
+    skin.cellEdges = createBorder(face, palette.primaryBorder, 0.9)
+    setEdgesShown(skin.cellEdges, false)
+
     local cooldown = CreateFrame("Cooldown", nil, lureButton, "CooldownFrameTemplate")
     cooldown:SetFrameLevel(level + 2)
     cooldown:SetReverse(true)
     cooldown:SetHideCountdownNumbers(true)
     skin.cooldown = cooldown
     lureButton.cooldown = cooldown
+
+    -- Thin lure timer drawn inside the bobber panel, bar style only.
+    local timeBar = CreateFrame("StatusBar", nil, lureButton)
+    timeBar:SetFrameLevel(level + 1)
+    timeBar:SetStatusBarTexture(WHITE_TEXTURE)
+    timeBar:SetMinMaxValues(0, 1)
+    timeBar:SetValue(0)
+    timeBar:SetHeight(BAR_LURE_HEIGHT)
+    timeBar:SetStatusBarColor(palette.sectionLabel[1], palette.sectionLabel[2], palette.sectionLabel[3])
+    timeBar:Hide()
+    skin.timeBar = timeBar
+    lureButton.timeBar = timeBar
+
+    local timeBarBg = timeBar:CreateTexture(nil, "BACKGROUND")
+    timeBarBg:SetColorTexture(0, 0, 0, 0.55)
+    timeBarBg:SetAllPoints(timeBar)
+    skin.timeBarBg = timeBarBg
 
     local overlay = CreateFrame("Frame", nil, lureButton)
     overlay:SetAllPoints(lureButton)
@@ -742,11 +915,23 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
     local timer = skin.timer
     local count = skin.count
     local glow = skin.glow
+    local timeBar = skin.timeBar
+    local barStyle = style == "bar"
+    -- Thin cell border and lure bar belong to the bar skin only.
+    setEdgesShown(skin.cellEdges, barStyle)
+    if timeBar then
+        timeBar:Hide()
+    end
+    if not barStyle then
+        cooldown:SetSwipeColor(1, 1, 1, 1)
+    end
     -- Each style has its own glow texture and animation; the pair the button
     -- exposes must follow the active style.
     local nextGlow, nextGlowAnim
     if style == "ring" then
         nextGlow, nextGlowAnim = skin.ringGlow, skin.ringGlowAnim
+    elseif style == "bar" then
+        nextGlow, nextGlowAnim = skin.barGlow, skin.barGlowAnim
     else
         nextGlow, nextGlowAnim = skin.glow, skin.glowAnim
     end
@@ -755,7 +940,7 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
     if style == "ring" then
         lureButton:SetSize(LURE_RING_SIZE, LURE_RING_SIZE)
         lureButton:ClearAllPoints()
-        lureButton:SetPoint("CENTER", bobberButton, "BOTTOMRIGHT", -6, 6)
+        lureButton:SetPoint("CENTER", bobberButton, "CENTER", 36, -26)
 
         skin.track:ClearAllPoints()
         skin.track:SetAllPoints(lureButton)
@@ -813,15 +998,73 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
 
         count:ClearAllPoints()
         count:SetPoint("BOTTOMRIGHT", lureButton, "BOTTOMRIGHT", -1, 1)
-    else
-        local size = style == "bar" and LURE_BAR_SIZE or LURE_SQUARE_SIZE
-        lureButton:SetSize(size, size)
+    elseif style == "bar" then
+        lureButton:SetSize(LURE_BAR_SIZE, LURE_BAR_SIZE)
         lureButton:ClearAllPoints()
-        if style == "bar" then
-            lureButton:SetPoint("LEFT", bobberButton, "RIGHT", 4, 0)
-        else
-            lureButton:SetPoint("TOPLEFT", bobberButton, "TOPRIGHT", 3, 0)
+        lureButton:SetPoint("RIGHT", bobberButton, "RIGHT", -4, 0)
+
+        skin.track:Hide()
+        skin.rim:Hide()
+        hideBorder(skin)
+
+        face:SetFrameLevel(level + 1)
+        face:ClearAllPoints()
+        face:SetAllPoints(lureButton)
+
+        icon:ClearAllPoints()
+        icon:SetPoint("TOPLEFT", face, "TOPLEFT", BAR_ICON_INSET, -BAR_ICON_INSET)
+        icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -BAR_ICON_INSET, BAR_ICON_INSET)
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        icon:SetDrawLayer("ARTWORK", 0)
+
+        local mask = skin.iconMask
+        if mask and skin.masked then
+            if type(icon.RemoveMaskTexture) == "function" then
+                pcall(icon.RemoveMaskTexture, icon, mask)
+            end
+            skin.masked = false
         end
+
+        cooldown:ClearAllPoints()
+        cooldown:SetPoint("TOPLEFT", face, "TOPLEFT", BAR_ICON_INSET, -BAR_ICON_INSET)
+        cooldown:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -BAR_ICON_INSET, BAR_ICON_INSET)
+        cooldown:SetFrameLevel(level + 2)
+        cooldown:SetSwipeTexture(WHITE_TEXTURE)
+        if type(cooldown.SetUseCircularEdge) == "function" then
+            cooldown:SetUseCircularEdge(false)
+        end
+        cooldown:SetDrawEdge(false)
+        cooldown:SetHideCountdownNumbers(true)
+        cooldown:SetAlpha(1)
+        -- The remaining time is shown by the lure bar, so keep the swipe black.
+        cooldown:SetSwipeColor(0, 0, 0, 0.6)
+
+        local barGlow = skin.barGlow
+        barGlow:ClearAllPoints()
+        barGlow:SetSize(LURE_BAR_GLOW_SIZE, LURE_BAR_GLOW_SIZE)
+        barGlow:SetPoint("CENTER", lureButton, "CENTER")
+
+        hotkey:Hide()
+
+        timer:ClearAllPoints()
+        timer:SetPoint("BOTTOM", lureButton, "BOTTOM", 0, 2)
+        timer:SetJustifyH("CENTER")
+
+        count:ClearAllPoints()
+        count:SetPoint("TOPRIGHT", lureButton, "TOPRIGHT", -2, -2)
+
+        -- The lure bar spans the same middle area as the bobber's cast bar.
+        local bobberBar = bobberButton and bobberButton.skin and bobberButton.skin.bar
+        if timeBar and bobberBar then
+            timeBar:ClearAllPoints()
+            timeBar:SetPoint("TOPLEFT", bobberBar, "TOPLEFT", 0, BAR_LURE_TOP - BAR_CAST_TOP)
+            timeBar:SetPoint("TOPRIGHT", bobberBar, "TOPRIGHT", 0, BAR_LURE_TOP - BAR_CAST_TOP)
+            timeBar:SetHeight(BAR_LURE_HEIGHT)
+        end
+    else
+        lureButton:SetSize(LURE_SQUARE_SIZE, LURE_SQUARE_SIZE)
+        lureButton:ClearAllPoints()
+        lureButton:SetPoint("TOPLEFT", bobberButton, "TOPRIGHT", 3, 0)
 
         skin.track:Hide()
         skin.rim:Hide()
