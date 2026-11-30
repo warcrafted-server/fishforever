@@ -39,6 +39,7 @@ local L = {
     STATUS_LOOT_MOUSE = "Right-click the bobber",
     STATUS_CAUGHT = "Caught!",
     STATUS_ESCAPED = "Got away",
+    STATUS_READY = "Ready",
     TIP_CAST = "Left click or key: cast.",
     TIP_LOOT = "While the bobber is out, the same key loots it (or right-click the bobber in the water).",
     TIP_MODE = "Right click: toggle fishing mode (pole on / previous gear back).",

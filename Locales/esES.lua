@@ -46,6 +46,7 @@ local translations = {
     STATUS_LOOT_MOUSE = "Clic derecho en el corcho",
     STATUS_CAUGHT = "¡Captura!",
     STATUS_ESCAPED = "Se escapó",
+    STATUS_READY = "Listo",
     TIP_CAST = "Clic izquierdo o tecla: lanzar.",
     TIP_LOOT = "Con el corcho en el agua, la misma tecla lo recoge (o clic derecho sobre el corcho).",
     TIP_MODE = "Clic derecho: modo pesca (equipa la caña / devuelve el equipo anterior).",

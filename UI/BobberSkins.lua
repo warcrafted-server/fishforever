@@ -4,6 +4,7 @@ ns.UI = ns.UI or {}
 
 local Theme = ns.UI.Theme
 local palette = Theme.palette
+local L = ns.L
 
 local BobberSkins = {}
 ns.UI.BobberSkins = BobberSkins
@@ -12,12 +13,17 @@ local SQUARE_SIZE = 46
 local RING_SIZE = 52
 local RING_ICON_SIZE = 38
 local RING_RIM_SIZE = 42
+local BAR_WIDTH = 200
+local BAR_HEIGHT = 36
+local BAR_FACE_SIZE = 36
+local BAR_STATUS_HEIGHT = 22
 local ICON_ID = 136245
 local ICON_INSET = 3
 local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local FLASH_ATLAS = "UI-HUD-ActionBar-IconFrame-Flash"
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local STATUS_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 local IDLE_TRACK_ALPHA = 0.35
 local ACTIVE_TRACK_ALPHA = 0.55
 local RING_SWIPE_ALPHA = 0.9
@@ -72,6 +78,40 @@ local function showBorder(skin)
         for index = 1, #skin.edges do
             skin.edges[index]:Show()
         end
+    end
+end
+
+local function hideBar(skin)
+    if skin.bar then
+        skin.bar:Hide()
+    end
+    if skin.barBg then
+        skin.barBg:Hide()
+    end
+    if skin.barEdges then
+        for index = 1, #skin.barEdges do
+            skin.barEdges[index]:Hide()
+        end
+    end
+    if skin.barTime then
+        skin.barTime:Hide()
+    end
+end
+
+local function showBar(skin)
+    if skin.bar then
+        skin.bar:Show()
+    end
+    if skin.barBg then
+        skin.barBg:Show()
+    end
+    if skin.barEdges then
+        for index = 1, #skin.barEdges do
+            skin.barEdges[index]:Show()
+        end
+    end
+    if skin.barTime then
+        skin.barTime:Show()
     end
 end
 
@@ -142,6 +182,27 @@ function BobberSkins:Build(button)
     cooldown:SetHideCountdownNumbers(false)
     skin.cooldown = cooldown
     button.cooldown = cooldown
+
+    -- Bar style: a status bar to the right of a square icon, hidden in the rest.
+    local bar = CreateFrame("StatusBar", nil, button)
+    bar:SetFrameLevel(level + 1)
+    bar:SetStatusBarTexture(STATUS_BAR_TEXTURE)
+    bar:SetMinMaxValues(0, 1)
+    bar:SetValue(0)
+    bar:SetHeight(BAR_STATUS_HEIGHT)
+    bar:Hide()
+    skin.bar = bar
+
+    local barBg = bar:CreateTexture(nil, "BACKGROUND")
+    barBg:SetColorTexture(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 0.85)
+    barBg:SetAllPoints(bar)
+    barBg:Hide()
+    skin.barBg = barBg
+
+    skin.barEdges = createFallbackBorder(bar)
+    for index = 1, #skin.barEdges do
+        skin.barEdges[index]:Hide()
+    end
 
     -- Hotkey, status, flash and highlight sit above the swipe.
     local overlay = CreateFrame("Frame", nil, button)
@@ -214,6 +275,12 @@ function BobberSkins:Build(button)
     skin.status = status
     button.status = status
 
+    local barTime = overlay:CreateFontString(nil, "OVERLAY")
+    Theme:SetFont(barTime, "GameFontHighlightSmall", "small")
+    barTime:SetJustifyH("RIGHT")
+    barTime:Hide()
+    skin.barTime = barTime
+
     button.skin = skin
     return skin
 end
@@ -223,8 +290,8 @@ function BobberSkins:Apply(button, style)
     if not skin then
         return
     end
-    -- Only ring and square exist yet; bar and unknown styles use square.
-    if style ~= "ring" and style ~= "square" then
+    -- Unknown styles use square.
+    if style ~= "ring" and style ~= "bar" and style ~= "square" then
         style = "square"
     end
     skin.style = style
@@ -255,10 +322,12 @@ function BobberSkins:Apply(button, style)
         end
         cooldown:SetDrawEdge(false)
         cooldown:SetHideCountdownNumbers(true)
+        cooldown:SetAlpha(1)
 
         face:SetFrameLevel(level + 2)
         face:ClearAllPoints()
         face:SetAllPoints(button)
+        hideBar(skin)
 
         local rim = skin.rim
         rim:ClearAllPoints()
@@ -303,6 +372,65 @@ function BobberSkins:Apply(button, style)
         highlight:SetAllPoints(icon)
         highlight:Hide()
         skin.highlight:Hide()
+    elseif style == "bar" then
+        button:SetSize(BAR_WIDTH, BAR_HEIGHT)
+
+        skin.track:Hide()
+        cooldown:SetAlpha(0)
+
+        face:SetFrameLevel(level + 1)
+        face:ClearAllPoints()
+        face:SetSize(BAR_FACE_SIZE, BAR_FACE_SIZE)
+        face:SetPoint("LEFT", button, "LEFT", 0, 0)
+
+        skin.rim:Hide()
+        showBorder(skin)
+
+        icon:ClearAllPoints()
+        icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
+        icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
+        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetDrawLayer("ARTWORK", 0)
+
+        local mask = skin.iconMask
+        if mask and skin.masked then
+            if type(icon.RemoveMaskTexture) == "function" then
+                pcall(icon.RemoveMaskTexture, icon, mask)
+            end
+            skin.masked = false
+        end
+
+        hotkey:ClearAllPoints()
+        hotkey:SetPoint("TOPRIGHT", face, "TOPRIGHT", -1, -2)
+        hotkey:SetJustifyH("RIGHT")
+
+        local bar = skin.bar
+        bar:ClearAllPoints()
+        bar:SetPoint("LEFT", face, "RIGHT", 4, 0)
+        bar:SetPoint("RIGHT", button, "RIGHT", 0, 0)
+        bar:SetHeight(BAR_STATUS_HEIGHT)
+        showBar(skin)
+
+        local barTime = skin.barTime
+        barTime:ClearAllPoints()
+        barTime:SetPoint("RIGHT", bar, "RIGHT", -6, 0)
+
+        status:ClearAllPoints()
+        status:SetPoint("LEFT", bar, "LEFT", 6, 0)
+        status:SetPoint("RIGHT", barTime, "LEFT", -4, 0)
+        status:SetJustifyH("LEFT")
+
+        local flash = skin.flash
+        flash:ClearAllPoints()
+        flash:SetAllPoints(face)
+        flash:Hide()
+        skin.circleFlash:Hide()
+
+        local highlight = skin.highlight
+        highlight:ClearAllPoints()
+        highlight:SetAllPoints(face)
+        highlight:Hide()
+        skin.circleHighlight:Hide()
     else
         button:SetSize(SQUARE_SIZE, SQUARE_SIZE)
 
@@ -318,10 +446,12 @@ function BobberSkins:Apply(button, style)
         end
         cooldown:SetDrawEdge(true)
         cooldown:SetHideCountdownNumbers(false)
+        cooldown:SetAlpha(1)
 
         face:SetFrameLevel(level + 1)
         face:ClearAllPoints()
         face:SetAllPoints(button)
+        hideBar(skin)
 
         skin.rim:Hide()
         showBorder(skin)
@@ -409,7 +539,41 @@ function BobberSkins:Update(button, state)
     local phase = state.phase or "idle"
     local color = state.color
 
-    if skin.status then
+    if skin.style == "bar" then
+        local bar = skin.bar
+        local timeText = skin.barTime
+        local barColor
+        if phase == "fishing" then
+            bar:SetValue(state.fraction or 0)
+            barColor = color
+            if skin.status then
+                skin.status:SetText(state.hint or "")
+                if color then
+                    skin.status:SetTextColor(color[1], color[2], color[3])
+                end
+            end
+            timeText:SetText(math.ceil(state.seconds or 0) .. "s")
+        elseif phase == "caught" or phase == "escaped" then
+            bar:SetValue(1)
+            barColor = phase == "escaped" and palette.missing or palette.ok
+            if skin.status then
+                skin.status:SetText(state.hint or "")
+                skin.status:SetTextColor(barColor[1], barColor[2], barColor[3])
+            end
+            timeText:SetText("")
+        else
+            bar:SetValue(0)
+            barColor = palette.textDim
+            if skin.status then
+                skin.status:SetText(L.STATUS_READY)
+                skin.status:SetTextColor(palette.textDim[1], palette.textDim[2], palette.textDim[3])
+            end
+            timeText:SetText("")
+        end
+        if barColor then
+            bar:SetStatusBarColor(barColor[1], barColor[2], barColor[3])
+        end
+    elseif skin.status then
         skin.status:SetText(state.hint or "")
         if color then
             skin.status:SetTextColor(color[1], color[2], color[3])
