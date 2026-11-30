@@ -9,7 +9,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
-- Tres estilos para el botón flotador: anillo (por defecto, con el tiempo del lanzamiento como un aro que se vacía), barra (con los segundos y el estado dentro) y cuadrado pulido. Se eligen en Opciones o con **/ff style**.
+- Tres estilos para el botón flotador: anillo (por defecto, con el tiempo del lanzamiento como un aro que se vacía), barra (un panel con el estado, los segundos, la barra del lanzamiento y otra fina con el tiempo del cebo) y cuadrado minimalista (bordes dorados finos y una barrita de tiempo bajo el botón y el cebo). Se eligen en Opciones o con **/ff style**.
 - El botón del cebo se integra en cada estilo y muestra el tiempo que le queda al cebo con su propio arco o barrido.
 
 ### Cambiado

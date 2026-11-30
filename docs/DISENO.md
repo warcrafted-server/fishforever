@@ -22,7 +22,7 @@
 Aspecto nativo del cliente moderno de WoW Forever, con plantillas y atlas comprobados con `/ff diag`:
 
 - Botones de acción: `ActionButtonTemplate` seguido de `SecureActionButtonTemplate` (la plantilla segura va la última para que su gestor de clics no quede sustituido). Tecla abreviada en la esquina, barrido nativo y resaltado de ratón atenuado.
-- Tres estilos del botón flotador: anillo (por defecto), barra y cuadrado pulido, dibujados por `UI/BobberSkins.lua` con el botón del cebo integrado.
+- Tres estilos del botón flotador: anillo (por defecto), barra y cuadrado minimalista, dibujados por `UI/BobberSkins.lua` con el botón del cebo integrado.
 - Ventanas: `ButtonFrameTemplate` (o `PortraitFrameTemplate`) con retrato, título y cierre nativos; botones `UIPanelButtonTemplate`; filas con los atlas `PetList-ButtonBackground` y `PetList-ButtonHighlight`; bordes de objeto `loottab-set-itemborder-white` teñidos por rareza.
 - Fuentes del juego (`GameFontNormal`, `GameFontHighlight`…) mediante `Theme:SetFont`, con reserva si faltan.
 - Colores de estado: correcto `#7fe08a`, ámbar `#f2d43a`, falta `#ff6b62` (temporizadores verde → ámbar → rojo) y naranja `#ff8a3d` para avisos.
@@ -60,7 +60,7 @@ Desde la 0.1.0 incluyen `schemaVersion`, la estructura de hallazgos y la de cons
 
 ### Visual style
 
-- Three bobber button skins: ring (default), bar and polished square, drawn by `UI/BobberSkins.lua` with the lure button attached.
+- Three bobber button skins: ring (default), bar and minimal square, drawn by `UI/BobberSkins.lua` with the lure button attached.
 
 ### Data and privacy
 

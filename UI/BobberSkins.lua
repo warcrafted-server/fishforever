@@ -9,7 +9,7 @@ local L = ns.L
 local BobberSkins = {}
 ns.UI.BobberSkins = BobberSkins
 
-local SQUARE_SIZE = 46
+local SQUARE_SIZE = 44
 local RING_SIZE = 52
 local RING_ICON_SIZE = 38
 local RING_RIM_SIZE = 42
@@ -26,8 +26,12 @@ local BAR_CAST_HEIGHT = 9
 local BAR_LURE_TOP = -34
 local BAR_LURE_HEIGHT = 4
 local BAR_TEXT_TOP = -6
+local SQUARE_BAR_HEIGHT = 3
+local SQUARE_BAR_GAP = -3
+local SQUARE_TEXT_GAP = -9
+local SQUARE_HOTKEY_INSET = 3
 local ICON_ID = 136245
-local ICON_INSET = 3
+local ICON_INSET = 1
 local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local FLASH_ATLAS = "UI-HUD-ActionBar-IconFrame-Flash"
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
@@ -36,14 +40,18 @@ local SPARK_TEXTURE = "Interface\\CastingBar\\UI-CastingBar-Spark"
 local IDLE_TRACK_ALPHA = 0.35
 local ACTIVE_TRACK_ALPHA = 0.55
 local RING_SWIPE_ALPHA = 0.9
-local SQUARE_SWIPE_ALPHA = 0.75
+local BAR_SWIPE_ALPHA = 0.75
+local SQUARE_SWIPE_ALPHA = 0.55
 local LURE_RING_SIZE = 24
 local LURE_RING_ICON = 18
 local LURE_RING_RIM = 20
 local LURE_GLOW_SIZE = 30
 local LURE_BAR_SIZE = 36
 local LURE_BAR_GLOW_SIZE = LURE_BAR_SIZE + 6
-local LURE_SQUARE_SIZE = 26
+local LURE_SQUARE_SIZE = 28
+local LURE_SQUARE_GLOW_SIZE = LURE_SQUARE_SIZE + 6
+local LURE_SQUARE_BAR_HEIGHT = 3
+local LURE_SQUARE_BAR_GAP = -3
 local LURE_GLOW_COLOR = { 1, 0.82, 0.2 }
 
 local function setAtlas(texture, name)
@@ -124,16 +132,6 @@ local function hideBorder(skin)
     end
 end
 
-local function showBorder(skin)
-    if skin.border then
-        skin.border:Show()
-    elseif skin.edges then
-        for index = 1, #skin.edges do
-            skin.edges[index]:Show()
-        end
-    end
-end
-
 local function hideBar(skin)
     if skin.bar then
         skin.bar:Hide()
@@ -189,11 +187,14 @@ local function applyBarColor(bar, color)
     bar:SetStatusBarColor(color[1], color[2], color[3])
 end
 
--- The flash lives on a different texture per style so the square one keeps
--- its atlas fallback.
+-- The flash lives on a different texture per style so each can keep its look:
+-- circle, atlas art or the minimal white square.
 local function activeFlash(skin)
     if skin.style == "ring" then
         return skin.circleFlash
+    end
+    if skin.style == "square" then
+        return skin.squareFlash
     end
     return skin.flash
 end
@@ -342,10 +343,28 @@ function BobberSkins:Build(button)
     circleHighlight:Hide()
     skin.circleHighlight = circleHighlight
 
+    -- Minimal square highlight and flash: plain white overlays instead of the
+    -- action-button atlas art.
+    local squareHighlight = overlay:CreateTexture(nil, "OVERLAY", nil, 5)
+    squareHighlight:SetTexture(WHITE_TEXTURE)
+    squareHighlight:SetBlendMode("ADD")
+    squareHighlight:SetAlpha(0.15)
+    squareHighlight:Hide()
+    skin.squareHighlight = squareHighlight
+
+    local squareFlash = overlay:CreateTexture(nil, "OVERLAY")
+    squareFlash:SetTexture(WHITE_TEXTURE)
+    squareFlash:SetBlendMode("ADD")
+    squareFlash:SetAlpha(0.45)
+    squareFlash:Hide()
+    skin.squareFlash = squareFlash
+
     button:HookScript("OnEnter", function()
         local current
         if skin.style == "ring" then
             current = skin.circleHighlight
+        elseif skin.style == "square" then
+            current = skin.squareHighlight
         else
             current = skin.highlight
         end
@@ -359,6 +378,9 @@ function BobberSkins:Build(button)
         end
         if skin.circleHighlight then
             skin.circleHighlight:Hide()
+        end
+        if skin.squareHighlight then
+            skin.squareHighlight:Hide()
         end
     end)
 
@@ -398,9 +420,9 @@ function BobberSkins:Apply(button, style)
     skin.style = style
 
     local barStyle = style == "bar"
-    -- Panel pieces and the thin face border belong to the bar skin only.
+    -- Panel pieces are bar only; the thin face border follows bar and square.
     setPanelShown(skin, barStyle)
-    setEdgesShown(skin.faceEdges, barStyle)
+    setEdgesShown(skin.faceEdges, style ~= "ring")
     if skin.spark then
         skin.spark:Hide()
     end
@@ -482,12 +504,14 @@ function BobberSkins:Apply(button, style)
         flash:SetVertexColor(1, 1, 1, 1)
         flash:Hide()
         skin.flash:Hide()
+        skin.squareFlash:Hide()
 
         local highlight = skin.circleHighlight
         highlight:ClearAllPoints()
         highlight:SetAllPoints(icon)
         highlight:Hide()
         skin.highlight:Hide()
+        skin.squareHighlight:Hide()
     elseif style == "bar" then
         button:SetSize(BAR_WIDTH, BAR_HEIGHT)
 
@@ -550,12 +574,14 @@ function BobberSkins:Apply(button, style)
         flash:SetAllPoints(face)
         flash:Hide()
         skin.circleFlash:Hide()
+        skin.squareFlash:Hide()
 
         local highlight = skin.highlight
         highlight:ClearAllPoints()
         highlight:SetAllPoints(face)
         highlight:Hide()
         skin.circleHighlight:Hide()
+        skin.squareHighlight:Hide()
     else
         button:SetSize(SQUARE_SIZE, SQUARE_SIZE)
 
@@ -570,21 +596,22 @@ function BobberSkins:Apply(button, style)
             cooldown:SetUseCircularEdge(false)
         end
         cooldown:SetDrawEdge(true)
-        cooldown:SetHideCountdownNumbers(false)
+        cooldown:SetHideCountdownNumbers(true)
+        cooldown:SetSwipeColor(0, 0, 0, SQUARE_SWIPE_ALPHA)
         cooldown:SetAlpha(1)
 
         face:SetFrameLevel(level + 1)
         face:ClearAllPoints()
         face:SetAllPoints(button)
-        hideBar(skin)
 
         skin.rim:Hide()
-        showBorder(skin)
+        hideBorder(skin)
+        setEdgesShown(skin.faceEdges, true)
 
         icon:ClearAllPoints()
         icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
         icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
-        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         icon:SetDrawLayer("ARTWORK", 0)
 
         local mask = skin.iconMask
@@ -596,8 +623,8 @@ function BobberSkins:Apply(button, style)
         end
 
         hotkey:ClearAllPoints()
-        hotkey:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -2)
-        hotkey:SetJustifyH("RIGHT")
+        hotkey:SetPoint("TOPLEFT", button, "TOPLEFT", SQUARE_HOTKEY_INSET, -SQUARE_HOTKEY_INSET)
+        hotkey:SetJustifyH("LEFT")
         hotkey:SetAlpha(1)
         local hotkeyCfg = ns.db and ns.db.settings and ns.db.settings.button
         if not (hotkeyCfg and hotkeyCfg.hotkey == false) then
@@ -607,19 +634,39 @@ function BobberSkins:Apply(button, style)
         end
 
         status:ClearAllPoints()
-        status:SetPoint("TOP", button, "BOTTOM", 0, -4)
+        status:SetPoint("TOP", button, "BOTTOM", 0, SQUARE_TEXT_GAP)
         status:SetJustifyH("CENTER")
 
-        local flash = skin.flash
+        -- The time bar sits right under the cell; the panel art stays off.
+        local bar = skin.bar
+        bar:ClearAllPoints()
+        bar:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, SQUARE_BAR_GAP)
+        bar:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", 0, SQUARE_BAR_GAP)
+        bar:SetHeight(SQUARE_BAR_HEIGHT)
+        bar:Show()
+        if skin.barBg then
+            skin.barBg:Show()
+        end
+        setEdgesShown(skin.barEdges, false)
+        if skin.spark then
+            skin.spark:Hide()
+        end
+        if skin.barTime then
+            skin.barTime:Hide()
+        end
+
+        local flash = skin.squareFlash
         flash:ClearAllPoints()
-        flash:SetAllPoints(button)
+        flash:SetAllPoints(face)
         flash:Hide()
+        skin.flash:Hide()
         skin.circleFlash:Hide()
 
-        local highlight = skin.highlight
+        local highlight = skin.squareHighlight
         highlight:ClearAllPoints()
-        highlight:SetAllPoints(button)
+        highlight:SetAllPoints(face)
         highlight:Hide()
+        skin.highlight:Hide()
         skin.circleHighlight:Hide()
     end
 
@@ -715,6 +762,30 @@ function BobberSkins:Update(button, state)
                 spark:Hide()
             end
         end
+    elseif skin.style == "square" then
+        -- The thin bar under the cell carries the progress; the cell keeps a
+        -- plain black swipe without numbers.
+        local bar = skin.bar
+        local barColor
+        if phase == "fishing" then
+            bar:SetValue(state.fraction or 0)
+            barColor = color
+        elseif phase == "caught" or phase == "escaped" then
+            bar:SetValue(1)
+            barColor = phase == "escaped" and palette.missing or palette.ok
+        else
+            bar:SetValue(0)
+            barColor = palette.textDim
+        end
+        if barColor then
+            applyBarColor(bar, barColor)
+        end
+        if skin.status then
+            skin.status:SetText(state.hint or "")
+            if color then
+                skin.status:SetTextColor(color[1], color[2], color[3])
+            end
+        end
     elseif skin.status then
         skin.status:SetText(state.hint or "")
         if color then
@@ -728,8 +799,11 @@ function BobberSkins:Update(button, state)
     end
 
     if skin.cooldown and color then
-        local alpha = skin.style == "ring" and RING_SWIPE_ALPHA or SQUARE_SWIPE_ALPHA
-        skin.cooldown:SetSwipeColor(color[1], color[2], color[3], alpha)
+        if skin.style == "ring" then
+            skin.cooldown:SetSwipeColor(color[1], color[2], color[3], RING_SWIPE_ALPHA)
+        elseif skin.style == "bar" then
+            skin.cooldown:SetSwipeColor(color[1], color[2], color[3], BAR_SWIPE_ALPHA)
+        end
     end
 
     if phase ~= skin.phase then
@@ -756,8 +830,7 @@ function BobberSkins:BuildLure(lureButton)
     track:Hide()
     skin.track = track
 
-    -- Ring reminder glow: a halo behind the icon, unlike the border-shaped
-    -- glow bar and square show on the overlay above it.
+    -- Ring reminder glow: a round halo behind the icon.
     local ringGlow = lureButton:CreateTexture(nil, "BACKGROUND", nil, -1)
     ringGlow:SetTexture(CIRCLE)
     ringGlow:SetVertexColor(LURE_GLOW_COLOR[1], LURE_GLOW_COLOR[2], LURE_GLOW_COLOR[3])
@@ -774,7 +847,7 @@ function BobberSkins:BuildLure(lureButton)
     skin.ringGlow = ringGlow
     skin.ringGlowAnim = ringGlowAnim
 
-    -- Bar reminder glow: a square halo that extends past the lure cell.
+    -- Square halo glow: bar and square share it, sized to the lure cell.
     local barGlow = lureButton:CreateTexture(nil, "BACKGROUND", nil, -1)
     barGlow:SetTexture(WHITE_TEXTURE)
     barGlow:SetVertexColor(LURE_GLOW_COLOR[1], LURE_GLOW_COLOR[2], LURE_GLOW_COLOR[3])
@@ -835,7 +908,8 @@ function BobberSkins:BuildLure(lureButton)
     skin.cooldown = cooldown
     lureButton.cooldown = cooldown
 
-    -- Thin lure timer drawn inside the bobber panel, bar style only.
+    -- Thin lure timer: inside the bobber panel in bar style, under the lure
+    -- cell in square style.
     local timeBar = CreateFrame("StatusBar", nil, lureButton)
     timeBar:SetFrameLevel(level + 1)
     timeBar:SetStatusBarTexture(WHITE_TEXTURE)
@@ -856,22 +930,6 @@ function BobberSkins:BuildLure(lureButton)
     overlay:SetAllPoints(lureButton)
     overlay:SetFrameLevel(level + 3)
     skin.overlay = overlay
-
-    local glow = overlay:CreateTexture(nil, "OVERLAY")
-    glow:SetVertexColor(LURE_GLOW_COLOR[1], LURE_GLOW_COLOR[2], LURE_GLOW_COLOR[3])
-    glow:SetBlendMode("ADD")
-    glow:Hide()
-    local group = glow:CreateAnimationGroup()
-    group:SetLooping("BOUNCE")
-    local fade = group:CreateAnimation("Alpha")
-    fade:SetFromAlpha(0.25)
-    fade:SetToAlpha(0.9)
-    fade:SetDuration(0.9)
-    fade:SetSmoothing("IN_OUT")
-    skin.glow = glow
-    skin.glowAnim = group
-    lureButton.glow = glow
-    lureButton.glowAnim = group
 
     local count = overlay:CreateFontString(nil, "OVERLAY")
     Theme:SetFont(count, "NumberFontNormalSmall", "small")
@@ -914,26 +972,23 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
     local hotkey = skin.hotkey
     local timer = skin.timer
     local count = skin.count
-    local glow = skin.glow
     local timeBar = skin.timeBar
     local barStyle = style == "bar"
-    -- Thin cell border and lure bar belong to the bar skin only.
-    setEdgesShown(skin.cellEdges, barStyle)
+    -- Thin cell border and lure bar belong to the bar and square skins.
+    setEdgesShown(skin.cellEdges, style ~= "ring")
     if timeBar then
         timeBar:Hide()
     end
     if not barStyle then
         cooldown:SetSwipeColor(1, 1, 1, 1)
     end
-    -- Each style has its own glow texture and animation; the pair the button
-    -- exposes must follow the active style.
+    -- Each style has its own glow texture and animation; bar and square share
+    -- the square halo, so the pair the button exposes must follow the style.
     local nextGlow, nextGlowAnim
     if style == "ring" then
         nextGlow, nextGlowAnim = skin.ringGlow, skin.ringGlowAnim
-    elseif style == "bar" then
-        nextGlow, nextGlowAnim = skin.barGlow, skin.barGlowAnim
     else
-        nextGlow, nextGlowAnim = skin.glow, skin.glowAnim
+        nextGlow, nextGlowAnim = skin.barGlow, skin.barGlowAnim
     end
     local previousGlow, previousGlowAnim = lureButton.glow, lureButton.glowAnim
 
@@ -1064,11 +1119,11 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
     else
         lureButton:SetSize(LURE_SQUARE_SIZE, LURE_SQUARE_SIZE)
         lureButton:ClearAllPoints()
-        lureButton:SetPoint("TOPLEFT", bobberButton, "TOPRIGHT", 3, 0)
+        lureButton:SetPoint("BOTTOMLEFT", bobberButton, "BOTTOMRIGHT", 4, 0)
 
         skin.track:Hide()
         skin.rim:Hide()
-        showBorder(skin)
+        hideBorder(skin)
 
         face:SetFrameLevel(level + 1)
         face:ClearAllPoints()
@@ -1077,7 +1132,7 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
         icon:ClearAllPoints()
         icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
         icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
-        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         icon:SetDrawLayer("ARTWORK", 0)
 
         local mask = skin.iconMask
@@ -1099,24 +1154,30 @@ function BobberSkins:LayoutLure(lureButton, bobberButton, style)
         cooldown:SetDrawEdge(true)
         cooldown:SetHideCountdownNumbers(true)
         cooldown:SetAlpha(1)
+        -- The lure time bar carries the colour, so keep the swipe black.
+        cooldown:SetSwipeColor(0, 0, 0, 0.6)
 
-        glow:ClearAllPoints()
-        glow:SetAllPoints(face)
-        if not setAtlas(glow, "UI-HUD-ActionBar-IconFrame-Mouseover") then
-            glow:SetTexture(WHITE_TEXTURE)
-        end
+        local barGlow = skin.barGlow
+        barGlow:ClearAllPoints()
+        barGlow:SetSize(LURE_SQUARE_GLOW_SIZE, LURE_SQUARE_GLOW_SIZE)
+        barGlow:SetPoint("CENTER", lureButton, "CENTER")
 
-        hotkey:Show()
-        hotkey:ClearAllPoints()
-        hotkey:SetPoint("TOPRIGHT", face, "TOPRIGHT", -1, -2)
-        hotkey:SetJustifyH("RIGHT")
+        hotkey:Hide()
 
         timer:ClearAllPoints()
-        timer:SetPoint("TOP", lureButton, "BOTTOM", 0, -1)
+        timer:SetPoint("BOTTOM", lureButton, "BOTTOM", 0, 2)
         timer:SetJustifyH("CENTER")
 
         count:ClearAllPoints()
-        count:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -2, 2)
+        count:SetPoint("TOPRIGHT", lureButton, "TOPRIGHT", -2, -2)
+
+        -- The cell time bar sits right under the lure, like the bobber's.
+        if timeBar then
+            timeBar:ClearAllPoints()
+            timeBar:SetPoint("TOPLEFT", lureButton, "BOTTOMLEFT", 0, LURE_SQUARE_BAR_GAP)
+            timeBar:SetPoint("TOPRIGHT", lureButton, "BOTTOMRIGHT", 0, LURE_SQUARE_BAR_GAP)
+            timeBar:SetHeight(LURE_SQUARE_BAR_HEIGHT)
+        end
     end
 
     if previousGlow ~= nextGlow and previousGlow and previousGlowAnim and previousGlowAnim:IsPlaying() then
