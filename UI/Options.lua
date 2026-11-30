@@ -75,6 +75,21 @@ local function onScale()
     end
 end
 
+local function onStyle(value)
+    local module = bobber()
+    if module then
+        module:ApplyStyle(value)
+    end
+end
+
+local function styleOptions()
+    local container = Settings.CreateControlTextContainer()
+    container:Add("ring", L.STYLE_RING)
+    container:Add("bar", L.STYLE_BAR)
+    container:Add("square", L.STYLE_SQUARE)
+    return container:GetData()
+end
+
 local function onLook()
     local module = bobber()
     if module then
@@ -114,6 +129,13 @@ local function registerPanel()
     addSlider(newCategory, "FishForever_ButtonScale", "scale", settings.button, 1, "OPT_BUTTON_SCALE", "OPT_BUTTON_SCALE_TIP", 0.5, 2, 0.05, function(value)
         return string.format("%d%%", math.floor((tonumber(value) or 0) * 100 + 0.5))
     end, onScale)
+    if type(Settings.CreateDropdown) == "function"
+        and type(Settings.CreateControlTextContainer) == "function" then
+        local styleSetting = addSetting(newCategory, "FishForever_ButtonStyle", "style", settings.button, "ring", "OPT_BUTTON_STYLE", onStyle)
+        if styleSetting then
+            Settings.CreateDropdown(newCategory, styleSetting, styleOptions, L.OPT_BUTTON_STYLE_TIP)
+        end
+    end
     addCheckbox(newCategory, "FishForever_StatusText", "statusText", settings.button, true, "OPT_STATUS_TEXT", "OPT_STATUS_TEXT_TIP", onLook)
     addCheckbox(newCategory, "FishForever_Hotkey", "hotkey", settings.button, true, "OPT_HOTKEY", "OPT_HOTKEY_TIP", onLook)
     addCheckbox(newCategory, "FishForever_Flash", "flash", settings.alert, true, "OPT_FLASH", "OPT_FLASH_TIP")

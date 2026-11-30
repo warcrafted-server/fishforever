@@ -5,6 +5,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-11-30
+
+### Añadido
+
+- Tres estilos para el botón flotador: anillo (por defecto, con el tiempo del lanzamiento como un aro que se vacía), barra (con los segundos y el estado dentro) y cuadrado pulido. Se eligen en Opciones o con **/ff style**.
+- El botón del cebo se integra en cada estilo y muestra el tiempo que le queda al cebo con su propio arco o barrido.
+
+### Cambiado
+
+- El botón flotador ya no usa la plantilla de botón de acción: todas sus piezas las dibuja el addon.
+
 ### Corregido
 
 - `tools/importar-cadena.py` vuelve a encontrar `wowdata` en `Projectes/Wow/` y el resumen de datos muestra otra vez los nombres de zona en lugar de «?».
