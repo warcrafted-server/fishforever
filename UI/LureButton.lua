@@ -9,9 +9,11 @@ local BUTTON_NAME = "FishForeverLureButton"
 local BINDING = "CLICK " .. BUTTON_NAME .. ":LeftButton"
 local MAIN_HAND = 16
 local FALLBACK_ICON = 136245
+local SWIPE_ALPHA = 0.85
 
 local L = ns.L
 local Theme = ns.UI.Theme
+local BobberSkins = ns.UI.BobberSkins
 local palette = Theme.palette
 
 _G["BINDING_NAME_" .. BINDING] = L.BINDING_LURE
@@ -20,6 +22,8 @@ local button, icon, timerText, countText
 local appliedItemID
 local pendingUpdate = false
 local pendingVisibility
+local pendingStyle
+local cooldownStart
 local glowing = false
 
 local function isSecret(value)
@@ -130,47 +134,23 @@ local function updateAttributes(force)
     applyAttributes(itemID)
 end
 
--- A soft pulsing gold frame: the native proc glow is too loud for a reminder.
-local pulse
-local function createPulse()
-    local frame = button:CreateTexture(nil, "OVERLAY", nil, 7)
-    local ok = type(frame.SetAtlas) == "function" and pcall(frame.SetAtlas, frame, "UI-HUD-ActionBar-IconFrame-Mouseover")
-    if ok then
-        frame:SetAllPoints(button)
-    else
-        frame:SetPoint("TOPLEFT", -2, 2)
-        frame:SetPoint("BOTTOMRIGHT", 2, -2)
-        frame:SetColorTexture(1, 0.82, 0.2, 0.35)
-    end
-    frame:SetVertexColor(1, 0.82, 0.2)
-    frame:SetBlendMode("ADD")
-    frame:Hide()
-
-    local group = frame:CreateAnimationGroup()
-    group:SetLooping("BOUNCE")
-    local fade = group:CreateAnimation("Alpha")
-    fade:SetFromAlpha(0.25)
-    fade:SetToAlpha(0.9)
-    fade:SetDuration(0.9)
-    fade:SetSmoothing("IN_OUT")
-    pulse = { texture = frame, anim = group }
-end
-
+-- The reminder glow is part of the lure skin; this only starts and stops it.
 local function setGlow(on)
     on = on and true or false
     if on == glowing or not button then
         return
     end
     glowing = on
-    if not pulse then
-        createPulse()
+    local texture, anim = button.glow, button.glowAnim
+    if not texture or not anim then
+        return
     end
     if on then
-        pulse.texture:Show()
-        pulse.anim:Play()
+        texture:Show()
+        anim:Play()
     else
-        pulse.anim:Stop()
-        pulse.texture:Hide()
+        anim:Stop()
+        texture:Hide()
     end
 end
 
@@ -210,8 +190,24 @@ local function refresh()
         local color = Theme:TimerColor(fraction)
         timerText:SetText(formatRemaining(remaining))
         timerText:SetTextColor(color[1], color[2], color[3])
+
+        local cooldown = button.cooldown
+        if cooldown and duration > 0 then
+            -- Re-anchor the swipe only when the remaining time has moved, so
+            -- the countdown does not stutter on every refresh.
+            local start = GetTime() - (duration - remaining)
+            if not cooldownStart or math.abs(start - cooldownStart) > 1 then
+                cooldownStart = start
+                cooldown:SetCooldown(start, duration)
+            end
+            cooldown:SetSwipeColor(color[1], color[2], color[3], SWIPE_ALPHA)
+        end
     else
         timerText:SetText("")
+        if button.cooldown then
+            button.cooldown:Clear()
+        end
+        cooldownStart = nil
     end
 
     setGlow(pole and not hasLure and itemID ~= nil)
@@ -277,18 +273,14 @@ local function create()
         return button ~= nil
     end
 
-    button = CreateFrame("Button", BUTTON_NAME, bobber, "ActionButtonTemplate,SecureActionButtonTemplate")
-    button:SetScale(0.55)
-    button:SetPoint("CENTER", bobber, "TOPRIGHT", -4, -4)
-    button:SetFrameLevel((bobber:GetFrameLevel() or 1) + 2)
+    button = CreateFrame("Button", BUTTON_NAME, bobber, "SecureActionButtonTemplate")
+    button:SetFrameLevel((bobber:GetFrameLevel() or 1) + 5)
     button:RegisterForClicks("AnyUp", "AnyDown")
 
+    BobberSkins:BuildLure(button)
     icon = button.icon
-    if not icon then
-        icon = button:CreateTexture(nil, "ARTWORK")
-        icon:SetPoint("TOPLEFT", 2, -2)
-        icon:SetPoint("BOTTOMRIGHT", -2, 2)
-    end
+    countText = button.Count
+    timerText = button.timerText
     icon:SetTexture(FALLBACK_ICON)
 
     -- The native mouseover frame is very bright; keep it as a hint only.
@@ -296,11 +288,9 @@ local function create()
     if highlight then
         highlight:SetAlpha(0.35)
     end
-    countText = button.Count
 
-    timerText = button:CreateFontString(nil, "OVERLAY")
-    Theme:SetFont(timerText, "GameFontHighlightSmallOutline", "small", "OUTLINE")
-    timerText:SetPoint("BOTTOM", button, "BOTTOM", 0, 1)
+    local cfg = ns.db and ns.db.settings and ns.db.settings.button
+    BobberSkins:LayoutLure(button, bobber, cfg and cfg.style)
 
     if button.HotKey then
         local function updateHotKey()
@@ -412,6 +402,22 @@ function LureButton:ApplyVisibility()
     return setVisible(self:WantsToShow())
 end
 
+-- Anchors are protected, so a style change outside combat is applied now and
+-- one during combat waits for PLAYER_REGEN_ENABLED.
+function LureButton:ApplyStyle(style)
+    if not button then
+        return false
+    end
+    if InCombatLockdown() then
+        pendingStyle = style
+        return false
+    end
+    pendingStyle = nil
+    local bobber = _G.FishForeverBobberButton or button:GetParent()
+    BobberSkins:LayoutLure(button, bobber, style)
+    return true
+end
+
 function ns.LureChanged()
     updateAttributes(false)
     refresh()
@@ -451,6 +457,9 @@ ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
         local show = pendingVisibility
         pendingVisibility = nil
         setVisible(show)
+    end
+    if pendingStyle ~= nil then
+        LureButton:ApplyStyle(pendingStyle)
     end
 end)
 

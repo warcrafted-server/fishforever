@@ -28,6 +28,13 @@ local IDLE_TRACK_ALPHA = 0.35
 local ACTIVE_TRACK_ALPHA = 0.55
 local RING_SWIPE_ALPHA = 0.9
 local SQUARE_SWIPE_ALPHA = 0.75
+local LURE_RING_SIZE = 24
+local LURE_RING_ICON = 18
+local LURE_RING_RIM = 20
+local LURE_GLOW_SIZE = 30
+local LURE_BAR_SIZE = 36
+local LURE_SQUARE_SIZE = 26
+local LURE_GLOW_COLOR = { 1, 0.82, 0.2 }
 
 local function setAtlas(texture, name)
     if type(texture.SetAtlas) ~= "function" then
@@ -596,4 +603,290 @@ function BobberSkins:Update(button, state)
             BobberSkins:Flash(button, phase)
         end
     end
+end
+
+-- Lure pieces. BuildLure runs once and exposes every field on the button so
+-- LureButton.lua drives them without knowing which style is active.
+function BobberSkins:BuildLure(lureButton)
+    if lureButton.lureSkin then
+        return lureButton.lureSkin
+    end
+
+    local level = lureButton:GetFrameLevel() or 1
+    local skin = { baseLevel = level, masked = false }
+
+    local track = lureButton:CreateTexture(nil, "BACKGROUND")
+    track:SetTexture(CIRCLE)
+    track:SetVertexColor(0, 0, 0, ACTIVE_TRACK_ALPHA)
+    track:Hide()
+    skin.track = track
+
+    -- Ring reminder glow: a halo behind the icon, unlike the border-shaped
+    -- glow bar and square show on the overlay above it.
+    local ringGlow = lureButton:CreateTexture(nil, "BACKGROUND", nil, -1)
+    ringGlow:SetTexture(CIRCLE)
+    ringGlow:SetVertexColor(LURE_GLOW_COLOR[1], LURE_GLOW_COLOR[2], LURE_GLOW_COLOR[3])
+    ringGlow:SetBlendMode("ADD")
+    ringGlow:SetSize(LURE_GLOW_SIZE, LURE_GLOW_SIZE)
+    ringGlow:Hide()
+    local ringGlowAnim = ringGlow:CreateAnimationGroup()
+    ringGlowAnim:SetLooping("BOUNCE")
+    local ringFade = ringGlowAnim:CreateAnimation("Alpha")
+    ringFade:SetFromAlpha(0.25)
+    ringFade:SetToAlpha(0.9)
+    ringFade:SetDuration(0.9)
+    ringFade:SetSmoothing("IN_OUT")
+    skin.ringGlow = ringGlow
+    skin.ringGlowAnim = ringGlowAnim
+
+    local face = CreateFrame("Frame", nil, lureButton)
+    face:SetAllPoints(lureButton)
+    face:SetFrameLevel(level + 1)
+    skin.face = face
+
+    local icon = face:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(ICON_ID)
+    skin.icon = icon
+    lureButton.icon = icon
+
+    local rim = face:CreateTexture(nil, "ARTWORK", nil, -1)
+    rim:SetTexture(CIRCLE)
+    rim:SetVertexColor(palette.primaryBorder[1], palette.primaryBorder[2], palette.primaryBorder[3], 1)
+    rim:Hide()
+    skin.rim = rim
+
+    if type(face.CreateMaskTexture) == "function" then
+        local mask = face:CreateMaskTexture()
+        if mask then
+            mask:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            skin.iconMask = mask
+        end
+    end
+
+    local border = face:CreateTexture(nil, "OVERLAY")
+    if setAtlas(border, FRAME_ATLAS) then
+        border:SetAllPoints(face)
+        skin.border = border
+    else
+        border:Hide()
+        skin.edges = createFallbackBorder(face)
+    end
+
+    local cooldown = CreateFrame("Cooldown", nil, lureButton, "CooldownFrameTemplate")
+    cooldown:SetFrameLevel(level + 2)
+    cooldown:SetReverse(true)
+    cooldown:SetHideCountdownNumbers(true)
+    skin.cooldown = cooldown
+    lureButton.cooldown = cooldown
+
+    local overlay = CreateFrame("Frame", nil, lureButton)
+    overlay:SetAllPoints(lureButton)
+    overlay:SetFrameLevel(level + 3)
+    skin.overlay = overlay
+
+    local glow = overlay:CreateTexture(nil, "OVERLAY")
+    glow:SetVertexColor(LURE_GLOW_COLOR[1], LURE_GLOW_COLOR[2], LURE_GLOW_COLOR[3])
+    glow:SetBlendMode("ADD")
+    glow:Hide()
+    local group = glow:CreateAnimationGroup()
+    group:SetLooping("BOUNCE")
+    local fade = group:CreateAnimation("Alpha")
+    fade:SetFromAlpha(0.25)
+    fade:SetToAlpha(0.9)
+    fade:SetDuration(0.9)
+    fade:SetSmoothing("IN_OUT")
+    skin.glow = glow
+    skin.glowAnim = group
+    lureButton.glow = glow
+    lureButton.glowAnim = group
+
+    local count = overlay:CreateFontString(nil, "OVERLAY")
+    Theme:SetFont(count, "NumberFontNormalSmall", "small")
+    count:SetJustifyH("RIGHT")
+    skin.count = count
+    lureButton.Count = count
+
+    local timer = overlay:CreateFontString(nil, "OVERLAY")
+    Theme:SetFont(timer, "GameFontHighlightSmallOutline", "small", "OUTLINE")
+    timer:SetJustifyH("CENTER")
+    skin.timer = timer
+    lureButton.timerText = timer
+
+    local hotkey = overlay:CreateFontString(nil, "OVERLAY")
+    Theme:SetFont(hotkey, "NumberFontNormalSmallGray", "small")
+    hotkey:SetJustifyH("RIGHT")
+    skin.hotkey = hotkey
+    lureButton.HotKey = hotkey
+
+    lureButton.lureSkin = skin
+    return skin
+end
+
+-- Never called in combat: size, anchors and protected visibility change here.
+function BobberSkins:LayoutLure(lureButton, bobberButton, style)
+    local skin = lureButton and lureButton.lureSkin
+    if not skin then
+        return
+    end
+    -- Unknown styles use square, like the bobber skin.
+    if style ~= "ring" and style ~= "bar" and style ~= "square" then
+        style = "square"
+    end
+    skin.style = style
+
+    local level = skin.baseLevel
+    local face = skin.face
+    local icon = skin.icon
+    local cooldown = skin.cooldown
+    local hotkey = skin.hotkey
+    local timer = skin.timer
+    local count = skin.count
+    local glow = skin.glow
+    -- Each style has its own glow texture and animation; the pair the button
+    -- exposes must follow the active style.
+    local nextGlow, nextGlowAnim
+    if style == "ring" then
+        nextGlow, nextGlowAnim = skin.ringGlow, skin.ringGlowAnim
+    else
+        nextGlow, nextGlowAnim = skin.glow, skin.glowAnim
+    end
+    local previousGlow, previousGlowAnim = lureButton.glow, lureButton.glowAnim
+
+    if style == "ring" then
+        lureButton:SetSize(LURE_RING_SIZE, LURE_RING_SIZE)
+        lureButton:ClearAllPoints()
+        lureButton:SetPoint("CENTER", bobberButton, "BOTTOMRIGHT", -6, 6)
+
+        skin.track:ClearAllPoints()
+        skin.track:SetAllPoints(lureButton)
+        skin.track:SetVertexColor(0, 0, 0, ACTIVE_TRACK_ALPHA)
+        skin.track:Show()
+
+        cooldown:ClearAllPoints()
+        cooldown:SetAllPoints(lureButton)
+        cooldown:SetFrameLevel(level + 1)
+        cooldown:SetSwipeTexture(CIRCLE)
+        if type(cooldown.SetUseCircularEdge) == "function" then
+            cooldown:SetUseCircularEdge(true)
+        end
+        cooldown:SetDrawEdge(false)
+        cooldown:SetHideCountdownNumbers(true)
+        cooldown:SetAlpha(1)
+
+        face:SetFrameLevel(level + 2)
+        face:ClearAllPoints()
+        face:SetAllPoints(lureButton)
+
+        local rim = skin.rim
+        rim:ClearAllPoints()
+        rim:SetSize(LURE_RING_RIM, LURE_RING_RIM)
+        rim:SetPoint("CENTER", face, "CENTER")
+        rim:Show()
+        hideBorder(skin)
+
+        icon:ClearAllPoints()
+        icon:SetSize(LURE_RING_ICON, LURE_RING_ICON)
+        icon:SetPoint("CENTER", face, "CENTER")
+        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetDrawLayer("ARTWORK", 1)
+
+        local mask = skin.iconMask
+        if mask and not skin.masked then
+            mask:ClearAllPoints()
+            mask:SetAllPoints(icon)
+            if type(icon.AddMaskTexture) == "function" then
+                pcall(icon.AddMaskTexture, icon, mask)
+            end
+            skin.masked = true
+        end
+
+        local ringGlow = skin.ringGlow
+        ringGlow:ClearAllPoints()
+        ringGlow:SetSize(LURE_GLOW_SIZE, LURE_GLOW_SIZE)
+        ringGlow:SetPoint("CENTER", lureButton, "CENTER")
+
+        hotkey:Hide()
+
+        timer:ClearAllPoints()
+        timer:SetPoint("LEFT", lureButton, "RIGHT", 1, 0)
+        timer:SetJustifyH("LEFT")
+
+        count:ClearAllPoints()
+        count:SetPoint("BOTTOMRIGHT", lureButton, "BOTTOMRIGHT", -1, 1)
+    else
+        local size = style == "bar" and LURE_BAR_SIZE or LURE_SQUARE_SIZE
+        lureButton:SetSize(size, size)
+        lureButton:ClearAllPoints()
+        if style == "bar" then
+            lureButton:SetPoint("LEFT", bobberButton, "RIGHT", 4, 0)
+        else
+            lureButton:SetPoint("TOPLEFT", bobberButton, "TOPRIGHT", 3, 0)
+        end
+
+        skin.track:Hide()
+        skin.rim:Hide()
+        showBorder(skin)
+
+        face:SetFrameLevel(level + 1)
+        face:ClearAllPoints()
+        face:SetAllPoints(lureButton)
+
+        icon:ClearAllPoints()
+        icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
+        icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
+        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetDrawLayer("ARTWORK", 0)
+
+        local mask = skin.iconMask
+        if mask and skin.masked then
+            if type(icon.RemoveMaskTexture) == "function" then
+                pcall(icon.RemoveMaskTexture, icon, mask)
+            end
+            skin.masked = false
+        end
+
+        cooldown:ClearAllPoints()
+        cooldown:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
+        cooldown:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
+        cooldown:SetFrameLevel(level + 2)
+        cooldown:SetSwipeTexture(WHITE_TEXTURE)
+        if type(cooldown.SetUseCircularEdge) == "function" then
+            cooldown:SetUseCircularEdge(false)
+        end
+        cooldown:SetDrawEdge(true)
+        cooldown:SetHideCountdownNumbers(true)
+        cooldown:SetAlpha(1)
+
+        glow:ClearAllPoints()
+        glow:SetAllPoints(face)
+        if not setAtlas(glow, "UI-HUD-ActionBar-IconFrame-Mouseover") then
+            glow:SetTexture(WHITE_TEXTURE)
+        end
+
+        hotkey:Show()
+        hotkey:ClearAllPoints()
+        hotkey:SetPoint("TOPRIGHT", face, "TOPRIGHT", -1, -2)
+        hotkey:SetJustifyH("RIGHT")
+
+        timer:ClearAllPoints()
+        timer:SetPoint("TOP", lureButton, "BOTTOM", 0, -1)
+        timer:SetJustifyH("CENTER")
+
+        count:ClearAllPoints()
+        count:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -2, 2)
+    end
+
+    if previousGlow ~= nextGlow and previousGlow and previousGlowAnim and previousGlowAnim:IsPlaying() then
+        previousGlowAnim:Stop()
+        previousGlow:Hide()
+        nextGlow:Show()
+        nextGlowAnim:Play()
+    end
+    lureButton.glow = nextGlow
+    lureButton.glowAnim = nextGlowAnim
+
+    face:Show()
+    icon:Show()
+    cooldown:Show()
+    skin.overlay:Show()
 end
