@@ -9,11 +9,19 @@ local BobberSkins = {}
 ns.UI.BobberSkins = BobberSkins
 
 local SQUARE_SIZE = 46
+local RING_SIZE = 52
+local RING_ICON_SIZE = 38
+local RING_RIM_SIZE = 42
 local ICON_ID = 136245
 local ICON_INSET = 3
 local FRAME_ATLAS = "UI-HUD-ActionBar-IconFrame"
 local FLASH_ATLAS = "UI-HUD-ActionBar-IconFrame-Flash"
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
+local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local IDLE_TRACK_ALPHA = 0.35
+local ACTIVE_TRACK_ALPHA = 0.55
+local RING_SWIPE_ALPHA = 0.9
+local SQUARE_SWIPE_ALPHA = 0.75
 
 local function setAtlas(texture, name)
     if type(texture.SetAtlas) ~= "function" then
@@ -46,6 +54,36 @@ local function createFallbackBorder(parent)
     return edges
 end
 
+local function hideBorder(skin)
+    if skin.border then
+        skin.border:Hide()
+    end
+    if skin.edges then
+        for index = 1, #skin.edges do
+            skin.edges[index]:Hide()
+        end
+    end
+end
+
+local function showBorder(skin)
+    if skin.border then
+        skin.border:Show()
+    elseif skin.edges then
+        for index = 1, #skin.edges do
+            skin.edges[index]:Show()
+        end
+    end
+end
+
+-- The flash lives on a different texture per style so the square one keeps
+-- its atlas fallback.
+local function activeFlash(skin)
+    if skin.style == "ring" then
+        return skin.circleFlash
+    end
+    return skin.flash
+end
+
 -- Build is called once. OnEnter/OnLeave must already be set on the button:
 -- the skin hooks them to drive its own mouseover highlight.
 function BobberSkins:Build(button)
@@ -54,7 +92,14 @@ function BobberSkins:Build(button)
     end
 
     local level = button:GetFrameLevel() or 1
-    local skin = { flashToken = 0, phase = "idle" }
+    local skin = { flashToken = 0, phase = "idle", baseLevel = level }
+
+    -- Ring track: a dark disc behind every other piece, ring style only.
+    local track = button:CreateTexture(nil, "BACKGROUND")
+    track:SetTexture(CIRCLE)
+    track:SetVertexColor(0, 0, 0, ACTIVE_TRACK_ALPHA)
+    track:Hide()
+    skin.track = track
 
     local face = CreateFrame("Frame", nil, button)
     face:SetAllPoints(button)
@@ -65,6 +110,21 @@ function BobberSkins:Build(button)
     icon:SetTexture(ICON_ID)
     skin.icon = icon
     button.icon = icon
+
+    -- Gold rim behind the icon while the ring style is active.
+    local rim = face:CreateTexture(nil, "ARTWORK", nil, -1)
+    rim:SetTexture(CIRCLE)
+    rim:SetVertexColor(palette.primaryBorder[1], palette.primaryBorder[2], palette.primaryBorder[3], 1)
+    rim:Hide()
+    skin.rim = rim
+
+    if type(face.CreateMaskTexture) == "function" then
+        local mask = face:CreateMaskTexture()
+        if mask then
+            mask:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            skin.iconMask = mask
+        end
+    end
 
     local border = face:CreateTexture(nil, "OVERLAY")
     if setAtlas(border, FRAME_ATLAS) then
@@ -98,6 +158,12 @@ function BobberSkins:Build(button)
     skin.flash = flash
     button.Flash = flash
 
+    local circleFlash = overlay:CreateTexture(nil, "OVERLAY")
+    circleFlash:SetTexture(CIRCLE)
+    circleFlash:SetBlendMode("ADD")
+    circleFlash:Hide()
+    skin.circleFlash = circleFlash
+
     local highlight = overlay:CreateTexture(nil, "OVERLAY", nil, 5)
     if not setAtlas(highlight, "UI-HUD-ActionBar-IconFrame-Mouseover") then
         highlight:SetColorTexture(1, 1, 1, 0.15)
@@ -106,11 +172,32 @@ function BobberSkins:Build(button)
     highlight:SetAlpha(0.6)
     highlight:Hide()
     skin.highlight = highlight
+
+    local circleHighlight = overlay:CreateTexture(nil, "OVERLAY", nil, 5)
+    circleHighlight:SetTexture(CIRCLE)
+    circleHighlight:SetBlendMode("ADD")
+    circleHighlight:SetVertexColor(1, 1, 1, 0.2)
+    circleHighlight:Hide()
+    skin.circleHighlight = circleHighlight
+
     button:HookScript("OnEnter", function()
-        highlight:Show()
+        local current
+        if skin.style == "ring" then
+            current = skin.circleHighlight
+        else
+            current = skin.highlight
+        end
+        if current then
+            current:Show()
+        end
     end)
     button:HookScript("OnLeave", function()
-        highlight:Hide()
+        if skin.highlight then
+            skin.highlight:Hide()
+        end
+        if skin.circleHighlight then
+            skin.circleHighlight:Hide()
+        end
     end)
 
     local hotkey = overlay:CreateFontString(nil, "OVERLAY")
@@ -136,64 +223,157 @@ function BobberSkins:Apply(button, style)
     if not skin then
         return
     end
-    -- Ring and bar have no skin yet; both use the square one.
-    if style ~= "square" then
+    -- Only ring and square exist yet; bar and unknown styles use square.
+    if style ~= "ring" and style ~= "square" then
         style = "square"
     end
     skin.style = style
-    local size = SQUARE_SIZE
-
-    button:SetSize(size, size)
 
     local face = skin.face
-    face:ClearAllPoints()
-    face:SetAllPoints(button)
-
     local icon = skin.icon
-    icon:ClearAllPoints()
-    icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
-    icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
-    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-
     local cooldown = skin.cooldown
-    cooldown:ClearAllPoints()
-    cooldown:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
-    cooldown:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
-
     local hotkey = skin.hotkey
-    hotkey:ClearAllPoints()
-    hotkey:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -2)
-
     local status = skin.status
-    status:ClearAllPoints()
-    status:SetPoint("TOP", button, "BOTTOM", 0, -4)
+    local level = skin.baseLevel
 
-    local flash = skin.flash
-    flash:ClearAllPoints()
-    flash:SetAllPoints(button)
+    if style == "ring" then
+        button:SetSize(RING_SIZE, RING_SIZE)
 
-    local highlight = skin.highlight
-    highlight:ClearAllPoints()
-    highlight:SetAllPoints(button)
+        local track = skin.track
+        track:ClearAllPoints()
+        track:SetAllPoints(button)
+        track:SetVertexColor(0, 0, 0,
+            skin.phase == "idle" and IDLE_TRACK_ALPHA or ACTIVE_TRACK_ALPHA)
+        track:Show()
 
-    if skin.border then
-        skin.border:Show()
-    elseif skin.edges then
-        for index = 1, #skin.edges do
-            skin.edges[index]:Show()
+        cooldown:ClearAllPoints()
+        cooldown:SetAllPoints(button)
+        cooldown:SetFrameLevel(level + 1)
+        cooldown:SetSwipeTexture(CIRCLE)
+        if type(cooldown.SetUseCircularEdge) == "function" then
+            cooldown:SetUseCircularEdge(true)
         end
+        cooldown:SetDrawEdge(false)
+        cooldown:SetHideCountdownNumbers(true)
+
+        face:SetFrameLevel(level + 2)
+        face:ClearAllPoints()
+        face:SetAllPoints(button)
+
+        local rim = skin.rim
+        rim:ClearAllPoints()
+        rim:SetSize(RING_RIM_SIZE, RING_RIM_SIZE)
+        rim:SetPoint("CENTER", face, "CENTER")
+        rim:Show()
+        hideBorder(skin)
+
+        icon:ClearAllPoints()
+        icon:SetSize(RING_ICON_SIZE, RING_ICON_SIZE)
+        icon:SetPoint("CENTER", face, "CENTER")
+        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetDrawLayer("ARTWORK", 1)
+
+        local mask = skin.iconMask
+        if mask and not skin.masked then
+            mask:ClearAllPoints()
+            mask:SetAllPoints(icon)
+            if type(icon.AddMaskTexture) == "function" then
+                pcall(icon.AddMaskTexture, icon, mask)
+            end
+            skin.masked = true
+        end
+
+        hotkey:ClearAllPoints()
+        hotkey:SetPoint("BOTTOM", face, "BOTTOM", 0, 7)
+        hotkey:SetJustifyH("CENTER")
+
+        status:ClearAllPoints()
+        status:SetPoint("TOP", button, "BOTTOM", 0, -4)
+        status:SetJustifyH("CENTER")
+
+        local flash = skin.circleFlash
+        flash:ClearAllPoints()
+        flash:SetAllPoints(button)
+        flash:SetVertexColor(1, 1, 1, 1)
+        flash:Hide()
+        skin.flash:Hide()
+
+        local highlight = skin.circleHighlight
+        highlight:ClearAllPoints()
+        highlight:SetAllPoints(icon)
+        highlight:Hide()
+        skin.highlight:Hide()
+    else
+        button:SetSize(SQUARE_SIZE, SQUARE_SIZE)
+
+        skin.track:Hide()
+
+        cooldown:ClearAllPoints()
+        cooldown:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
+        cooldown:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
+        cooldown:SetFrameLevel(level + 2)
+        cooldown:SetSwipeTexture(WHITE_TEXTURE)
+        if type(cooldown.SetUseCircularEdge) == "function" then
+            cooldown:SetUseCircularEdge(false)
+        end
+        cooldown:SetDrawEdge(true)
+        cooldown:SetHideCountdownNumbers(false)
+
+        face:SetFrameLevel(level + 1)
+        face:ClearAllPoints()
+        face:SetAllPoints(button)
+
+        skin.rim:Hide()
+        showBorder(skin)
+
+        icon:ClearAllPoints()
+        icon:SetPoint("TOPLEFT", face, "TOPLEFT", ICON_INSET, -ICON_INSET)
+        icon:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
+        icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        icon:SetDrawLayer("ARTWORK", 0)
+
+        local mask = skin.iconMask
+        if mask and skin.masked then
+            if type(icon.RemoveMaskTexture) == "function" then
+                pcall(icon.RemoveMaskTexture, icon, mask)
+            end
+            skin.masked = false
+        end
+
+        hotkey:ClearAllPoints()
+        hotkey:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -2)
+        hotkey:SetJustifyH("RIGHT")
+
+        status:ClearAllPoints()
+        status:SetPoint("TOP", button, "BOTTOM", 0, -4)
+        status:SetJustifyH("CENTER")
+
+        local flash = skin.flash
+        flash:ClearAllPoints()
+        flash:SetAllPoints(button)
+        flash:Hide()
+        skin.circleFlash:Hide()
+
+        local highlight = skin.highlight
+        highlight:ClearAllPoints()
+        highlight:SetAllPoints(button)
+        highlight:Hide()
+        skin.circleHighlight:Hide()
     end
 
     face:Show()
     icon:Show()
     cooldown:Show()
     skin.overlay:Show()
-    flash:Hide()
 end
 
 function BobberSkins:Flash(button, phase)
     local skin = button and button.skin
-    if not skin or not skin.flash then
+    if not skin then
+        return
+    end
+    local texture = activeFlash(skin)
+    if not texture then
         return
     end
     local alert = ns.db and ns.db.settings and ns.db.settings.alert
@@ -202,19 +382,19 @@ function BobberSkins:Flash(button, phase)
     end
     local escaped = phase == "escaped"
     local color = escaped and palette.missing or palette.ok
-    skin.flash:SetVertexColor(color[1], color[2], color[3])
-    skin.flash:Show()
+    texture:SetVertexColor(color[1], color[2], color[3])
+    texture:Show()
     skin.flashToken = skin.flashToken + 1
     local token = skin.flashToken
     local duration = escaped and 0.6 or 0.3
     if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
         C_Timer.After(duration, function()
-            if skin.flash and skin.flashToken == token then
-                skin.flash:Hide()
+            if skin.flashToken == token then
+                texture:Hide()
             end
         end)
     else
-        skin.flash:Hide()
+        texture:Hide()
     end
 end
 
@@ -236,8 +416,14 @@ function BobberSkins:Update(button, state)
         end
     end
 
+    if skin.track and skin.style == "ring" then
+        local alpha = phase == "idle" and IDLE_TRACK_ALPHA or ACTIVE_TRACK_ALPHA
+        skin.track:SetVertexColor(0, 0, 0, alpha)
+    end
+
     if skin.cooldown and color then
-        skin.cooldown:SetSwipeColor(color[1], color[2], color[3], 0.75)
+        local alpha = skin.style == "ring" and RING_SWIPE_ALPHA or SQUARE_SWIPE_ALPHA
+        skin.cooldown:SetSwipeColor(color[1], color[2], color[3], alpha)
     end
 
     if phase ~= skin.phase then
