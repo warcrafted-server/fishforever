@@ -5,38 +5,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- `tools/importar-cadena.py` vuelve a encontrar `wowdata` en `Projectes/Wow/` y el resumen de datos muestra otra vez los nombres de zona en lugar de «?».
+
 ## [0.11.0] - 2026-11-30
 
 ### Añadido
 
 - Tres estilos para el botón flotador: anillo (por defecto, con el tiempo del lanzamiento como un aro que se vacía), barra (un panel con el estado, los segundos, la barra del lanzamiento y otra fina con el tiempo del cebo) y cuadrado minimalista (bordes dorados finos y una barrita de tiempo bajo el botón y el cebo). Se eligen en Opciones o con **/ff style**.
-- El botón del cebo se integra en cada estilo y muestra el tiempo que le queda al cebo con su propio arco o barrido.
+- El botón del cebo se integra en cada estilo y muestra el tiempo que le queda al cebo con su propio arco o barra.
+- Elegir cebo: clic derecho en el botón del cebo cambia entre los cebos de tus bolsas.
 
 ### Cambiado
 
 - El botón flotador ya no usa la plantilla de botón de acción: todas sus piezas las dibuja el addon.
-
-### Corregido
-
-- `tools/importar-cadena.py` vuelve a encontrar `wowdata` en `Projectes/Wow/` y el resumen de datos muestra otra vez los nombres de zona en lugar de «?».
 
 ## [0.10.1] - 2026-11-25
 
 ### Corregido
 
 - El oro por hora cabe en su tarjeta de la ventana de la sesión: a partir de 1 de oro se omite el cobre.
-
-## [0.10.0] - 2026-11-23
-
-### Cambiado
-
-- Exportación a wowdata, esquema 2: `zonas.subzona` pasa a `subzona_esES` y `subzona_enUS` con nombres oficiales de AreaTable; los cebos llevan `id_verificado_forever` y el 6529 pasa de origen `manual` a `classic`; el resumen cuenta las filas exportadas de `zonas` y añade `zonas_distintas`. Cambio incompatible del esquema, menor por estar antes de 1.0.
-
-## [0.9.0] - 2026-11-23
-
-### Añadido
-
-- `tools/exportar_wowdata.py`: exporta zonas, bancos, lanzamientos por nivel de pesca, capturas y cebos a `datos/export/fishforever.json` para wowdata, sin interacción. Esquema `version_esquema` 1 documentado en `docs/EXPORT.md`; cada fila indica su origen (`observado`, `classic` o `manual`).
 
 ## [0.8.0] - 2026-11-21
 
