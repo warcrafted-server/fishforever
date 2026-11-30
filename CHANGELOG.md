@@ -5,6 +5,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-11-30
+
+### Añadido
+
+- Tres estilos para el botón flotador: anillo (por defecto, con el tiempo del lanzamiento como un aro que se vacía), barra (un panel con el estado, los segundos, la barra del lanzamiento y otra fina con el tiempo del cebo) y cuadrado minimalista (bordes dorados finos y una barrita de tiempo bajo el botón y el cebo). Se eligen en Opciones o con **/ff style**.
+- El botón del cebo se integra en cada estilo y muestra el tiempo que le queda al cebo con su propio arco o barra.
+- Elegir cebo: clic derecho en el botón del cebo cambia entre los cebos de tus bolsas.
+
+### Cambiado
+
+- El botón flotador ya no usa la plantilla de botón de acción: todas sus piezas las dibuja el addon.
+
 ## [0.10.1] - 2026-11-25
 
 ### Corregido

@@ -1,3 +1,17 @@
+## 0.11.0 (2026-11-30)
+
+### Added
+- Three styles for the floating button: ring (default, the cast time is a ring that empties), bar (one panel with the status, the seconds, the cast bar and a thin lure timer bar) and minimal square (thin gold borders and a small time bar under the button and the lure). Choose it in Options or with **/ff style**.
+- The lure button is built into each style and shows the lure time left with its own arc or bar.
+- Choose your lure: right-click the lure button to switch between the lures in your bags.
+
+## 0.11.0 (2026-11-30)
+
+### Añadido
+- Tres estilos para el botón flotador: anillo (por defecto, el tiempo del lanzamiento es un aro que se vacía), barra (un panel con el estado, los segundos, la barra del lanzamiento y otra fina con el tiempo del cebo) y cuadrado minimalista (bordes dorados finos y una barrita de tiempo bajo el botón y el cebo). Se elige en Opciones o con **/ff style**.
+- El botón del cebo se integra en cada estilo y muestra el tiempo que le queda al cebo con su propio arco o barra.
+- Elegir cebo: clic derecho en el botón del cebo cambia entre los cebos de tus bolsas.
+
 ## 0.10.1 (2026-11-25)
 
 ### Fixed
