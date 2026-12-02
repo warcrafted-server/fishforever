@@ -222,7 +222,7 @@ local function refresh()
             end
             if showTimeBar then
                 -- The lure time bar carries the colour in bar and square styles.
-                cooldown:SetSwipeColor(0, 0, 0, 0.6)
+                cooldown:SetSwipeColor(0, 0, 0, 0.48)
             else
                 cooldown:SetSwipeColor(color[1], color[2], color[3], SWIPE_ALPHA)
             end
