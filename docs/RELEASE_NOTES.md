@@ -1,3 +1,13 @@
+## 0.11.1 (2026-12-02)
+
+### Changed
+- Reworked look for all three button styles (ring, bar and square) and the built-in lure button: custom high-resolution metallic frames, compass ring with cardinal pips, rounded status and key pills, glossy time bars and a subtle glow that follows the cast state.
+
+## 0.11.1 (2026-12-02)
+
+### Cambiado
+- Nuevo acabado visual en los tres estilos del botón flotador (anillo, barra y cuadrado) y en el botón del cebo integrado: marcos metálicos biselados de alta resolución, anillo de brújula con marcas cardinales, pastillas redondeadas para los avisos y la tecla, barras con relieve y un resplandor suave según el estado del lanzamiento.
+
 ## 0.11.0 (2026-11-30)
 
 ### Added

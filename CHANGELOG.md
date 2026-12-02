@@ -5,6 +5,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.11.1] - 2026-12-02
+
+### Cambiado
+
+- Nuevo acabado visual en los tres estilos del botón flotador (anillo, barra y cuadrado) y en el botón del cebo integrado: marcos metálicos biselados de alta resolución, anillo de brújula con marcas cardinales, pastillas redondeadas para los avisos y la tecla, barras con relieve y un resplandor suave según el estado del lanzamiento.
+
 ## [0.11.0] - 2026-11-30
 
 ### Añadido

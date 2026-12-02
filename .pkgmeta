@@ -18,3 +18,5 @@ ignore:
   - .luacheckrc
   - .gitignore
   - UI/Consent.lua
+  - tools
+  - datos
