@@ -346,7 +346,7 @@ function BobberSkins:Build(button)
     local skin = { flashToken = 0, phase = "idle", baseLevel = level }
 
     -- Soft drop shadow shared by every style.
-    local shadow = button:CreateTexture(nil, "BACKGROUND", nil, -9)
+    local shadow = button:CreateTexture(nil, "BACKGROUND", nil, -8)
     shadow:SetTexture(WHITE_TEXTURE)
     shadow:SetVertexColor(SHADOW_COLOR[1], SHADOW_COLOR[2], SHADOW_COLOR[3], SHADOW_COLOR[4])
     shadow:Hide()
@@ -366,7 +366,7 @@ function BobberSkins:Build(button)
     skin.rimRing = rimRing
 
     -- Bar style: one panel holds the icon, the text row and both bars.
-    local panelBg = button:CreateTexture(nil, "BACKGROUND", nil, -8)
+    local panelBg = button:CreateTexture(nil, "BACKGROUND", nil, -7)
     panelBg:SetAllPoints(button)
     setPanelBackground(panelBg)
     panelBg:Hide()
@@ -1081,7 +1081,7 @@ function BobberSkins:BuildLure(lureButton)
     local level = lureButton:GetFrameLevel() or 1
     local skin = { baseLevel = level, masked = false }
 
-    local shadow = lureButton:CreateTexture(nil, "BACKGROUND", nil, -9)
+    local shadow = lureButton:CreateTexture(nil, "BACKGROUND", nil, -8)
     shadow:SetTexture(WHITE_TEXTURE)
     shadow:SetVertexColor(SHADOW_COLOR[1], SHADOW_COLOR[2], SHADOW_COLOR[3], SHADOW_COLOR[4])
     shadow:Hide()
