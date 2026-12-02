@@ -197,11 +197,18 @@ local function refresh()
             if showTimeBar then
                 local barColor = remaining < 60 and palette.missing or palette.sectionLabel
                 timeBar:SetValue(fraction)
-                timeBar:SetStatusBarColor(barColor[1], barColor[2], barColor[3])
+                if type(BobberSkins.SetBarColor) == "function" then
+                    BobberSkins:SetBarColor(timeBar, barColor)
+                else
+                    timeBar:SetStatusBarColor(barColor[1], barColor[2], barColor[3])
+                end
                 timeBar:Show()
             else
                 timeBar:Hide()
             end
+        end
+        if type(BobberSkins.SyncLureTimer) == "function" then
+            BobberSkins:SyncLureTimer(button, true)
         end
 
         local cooldown = button.cooldown
@@ -224,6 +231,9 @@ local function refresh()
         timerText:SetText("")
         if timeBar then
             timeBar:Hide()
+        end
+        if type(BobberSkins.SyncLureTimer) == "function" then
+            BobberSkins:SyncLureTimer(button, false)
         end
         if button.cooldown then
             button.cooldown:Clear()
