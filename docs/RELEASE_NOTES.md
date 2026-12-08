@@ -1,3 +1,13 @@
+## 0.11.2 (2026-12-08)
+
+### Fixed
+- The session window no longer shakes: its height was recalculated every second from its own position and moved by a pixel whenever catches per hour updated.
+
+## 0.11.2 (2026-12-08)
+
+### Corregido
+- La ventana de la sesión ya no tiembla: su alto se recalculaba cada segundo a partir de su propia posición y se movía un píxel al actualizarse las capturas por hora.
+
 ## 0.11.1 (2026-12-02)
 
 ### Changed

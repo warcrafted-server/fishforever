@@ -5,6 +5,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.11.2] - 2026-12-08
+
+### Corregido
+
+- La ventana de la sesión ya no tiembla: su alto se recalculaba cada segundo a partir de su propia posición y variaba un píxel arriba o abajo al actualizarse las capturas por hora.
+
 ## [0.11.1] - 2026-12-02
 
 ### Cambiado

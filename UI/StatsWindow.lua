@@ -248,8 +248,16 @@ end
 
 -- The native templates start their inset below the title bar, at a height that
 -- varies by template; read it from the anchors instead of hardcoding it.
+-- Measured once and rounded: re-measuring on every refresh picks up the
+-- frame's own sub-pixel position, so the height jittered by a pixel each second.
+local cachedTop, cachedBottom, lastHeight
+
 local function frameOffsets()
+    if cachedTop then
+        return cachedTop, cachedBottom
+    end
     local topOffset, bottomOffset = 34, PADDING
+    local measured = false
     if content == frame.Inset then
         local okFrameTop, frameTop = pcall(frame.GetTop, frame)
         local okContentTop, contentTop = pcall(content.GetTop, content)
@@ -260,13 +268,23 @@ local function frameOffsets()
         local okContentBottom, contentBottom = pcall(content.GetBottom, content)
         if okFrameBottom and okContentBottom and type(frameBottom) == "number" and type(contentBottom) == "number" then
             bottomOffset = contentBottom - frameBottom
+            measured = okFrameTop and okContentTop and type(frameTop) == "number" and type(contentTop) == "number"
         end
         if type(topOffset) ~= "number" or topOffset < 0 or topOffset > 120 then
             topOffset = 34
+            measured = false
         end
         if type(bottomOffset) ~= "number" or bottomOffset < 0 or bottomOffset > 120 then
             bottomOffset = PADDING
+            measured = false
         end
+        topOffset = math.floor(topOffset + 0.5)
+        bottomOffset = math.floor(bottomOffset + 0.5)
+    else
+        measured = true
+    end
+    if measured then
+        cachedTop, cachedBottom = topOffset, bottomOffset
     end
     return topOffset, bottomOffset
 end
@@ -294,7 +312,11 @@ local function layout()
     end
     local contentHeight = ROWS_Y + listHeight + BOTTOM_GAP + BUTTON_HEIGHT
     local topOffset, bottomOffset = frameOffsets()
-    frame:SetHeight(topOffset + contentHeight + bottomOffset)
+    local height = topOffset + contentHeight + bottomOffset
+    if height ~= lastHeight then
+        lastHeight = height
+        frame:SetHeight(height)
+    end
 end
 
 local function cancelResetConfirm()
