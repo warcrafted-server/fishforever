@@ -43,8 +43,16 @@ local function contentWidth()
     return width
 end
 
+-- Measured once and rounded, like the session window: re-measuring picks up the
+-- frame's sub-pixel position and makes the height jitter on every refresh.
+local cachedTop, cachedBottom
+
 local function contentOffsets()
+    if cachedTop then
+        return cachedTop, cachedBottom
+    end
     local topOffset, bottomOffset = frame.fishForeverTop or 34, PADDING
+    local measured = content ~= frame.Inset
     if content == frame.Inset then
         local okFrameTop, frameTop = pcall(frame.GetTop, frame)
         local okContentTop, contentTop = pcall(content.GetTop, content)
@@ -55,13 +63,21 @@ local function contentOffsets()
         local okContentBottom, contentBottom = pcall(content.GetBottom, content)
         if okFrameBottom and okContentBottom and type(frameBottom) == "number" and type(contentBottom) == "number" then
             bottomOffset = contentBottom - frameBottom
+            measured = okFrameTop and okContentTop and type(frameTop) == "number" and type(contentTop) == "number"
         end
         if type(topOffset) ~= "number" or topOffset < 0 or topOffset > 120 then
             topOffset = 34
+            measured = false
         end
         if type(bottomOffset) ~= "number" or bottomOffset < 0 or bottomOffset > 120 then
             bottomOffset = PADDING
+            measured = false
         end
+        topOffset = math.floor(topOffset + 0.5)
+        bottomOffset = math.floor(bottomOffset + 0.5)
+    end
+    if measured then
+        cachedTop, cachedBottom = topOffset, bottomOffset
     end
     return topOffset, bottomOffset
 end
@@ -199,8 +215,25 @@ function ZonesPopup:Refresh()
     end
 
     local topOffset, bottomOffset = contentOffsets()
-    frame:SetHeight(topOffset + y + PADDING + bottomOffset)
+    local height = topOffset + y + PADDING + bottomOffset
+    if height ~= frame.fishForeverHeight then
+        frame.fishForeverHeight = height
+        frame:SetHeight(height)
+    end
 end
+
+-- The popup only rebuilt its text when opened, so changing zone (or levelling
+-- the skill) with it open left the previous zone on screen.
+local function refreshIfShown()
+    if frame and frame:IsShown() then
+        ZonesPopup:Refresh()
+    end
+end
+
+ns:RegisterEvent("ZONE_CHANGED_NEW_AREA", refreshIfShown)
+ns:RegisterEvent("ZONE_CHANGED", refreshIfShown)
+ns:RegisterEvent("ZONE_CHANGED_INDOORS", refreshIfShown)
+ns:RegisterEvent("SKILL_LINES_CHANGED", refreshIfShown)
 
 local function tryFrame(template)
     local ok, created = pcall(CreateFrame, "Frame", FRAME_NAME, UIParent, template)

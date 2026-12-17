@@ -1,3 +1,13 @@
+## 0.11.3 (2026-12-17)
+
+### Fixed
+- The "Fishing zones" window now updates when you change zone (or your skill goes up) while it is open; it used to keep showing the zone where it was opened.
+
+## 0.11.3 (2026-12-17)
+
+### Corregido
+- La ventana «Zonas de pesca» se actualiza al cambiar de zona (o al subir la habilidad) mientras está abierta; antes seguía mostrando la zona en la que se abrió.
+
 ## 0.11.2 (2026-12-08)
 
 ### Fixed
