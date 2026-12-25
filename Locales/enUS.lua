@@ -81,7 +81,8 @@ local L = {
     SLASH_HELP_PRIVACY = "Show the privacy notice and sharing options.",
 
     STATS_TITLE = "Fishing session",
-    STATS_LINE = "Time %s  ·  Casts %d  ·  Got away %d  ·  Value %s",
+    STATS_LINE = "Time %s  ·  Casts %d  ·  Got away %d",
+    STATS_VALUE = "Value %s",
     STATS_CATCHES = "Catches",
     STATS_PER_HOUR = "Per hour",
     STATS_SUCCESS = "Success",

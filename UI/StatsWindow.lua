@@ -6,12 +6,14 @@ local StatsWindow = {}
 ns.UI.StatsWindow = StatsWindow
 
 local FRAME_NAME = "FishForeverStats"
-local WIDTH = 404
+local WIDTH = 440
 local PADDING = 12
 -- Aire entre el recuadro del juego y lo que lleva dentro.
 local INSET_MARGIN = 10
 local SUMMARY_HEIGHT = 52
 local COLUMNS = 4
+-- La última columna lleva oro, plata y cobre con sus iconos.
+local MONEY_COLUMN_WIDTH = 152
 local LINE_GAP = 8
 local LINE_HEIGHT = 16
 -- Franja del juego entre la barra de título y el recuadro, a la derecha del retrato.
@@ -45,7 +47,7 @@ local QUALITY_HEX = { "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000"
 local frame, content
 local summary
 local cards = {}
-local compactLine, advisorLine, headerText, separator
+local compactLine, advisorLine, headerText, valueText, separator
 local itemRows = {}
 local emptyText, moreText
 local resetButton, resetLabel, zonesButton, zonesLabel
@@ -157,16 +159,6 @@ local function formatMoney(copper)
         end
     end
     return moneyText(copper)
-end
-
--- Dos monedas como mucho: la columna es estrecha y lo demás no dice nada en una media por hora.
-local function roundMoney(copper)
-    if copper >= 1000000 then
-        return copper - copper % 10000
-    elseif copper >= 10000 then
-        return copper - copper % 100
-    end
-    return copper
 end
 
 local function sessionValue(data)
@@ -302,12 +294,13 @@ end
 
 local function layout()
     local width = contentWidth()
-    local columnWidth = width / COLUMNS
+    local narrow = math.floor((width - MONEY_COLUMN_WIDTH) / (COLUMNS - 1))
     summary:SetWidth(width)
     for index = 1, #cards do
         local card = cards[index]
+        local columnWidth = index < COLUMNS and narrow or width - narrow * (COLUMNS - 1)
         card.frame:SetWidth(columnWidth)
-        card.frame:SetPoint("TOPLEFT", summary, "TOPLEFT", (index - 1) * columnWidth, 0)
+        card.frame:SetPoint("TOPLEFT", summary, "TOPLEFT", (index - 1) * narrow, 0)
         card.value:SetWidth(columnWidth - 4)
         card.label:SetWidth(columnWidth - 4)
     end
@@ -378,14 +371,15 @@ local function refresh()
 
     local goldPerHour = "-"
     if activeTime >= 60 and value > 0 then
-        goldPerHour = formatMoney(roundMoney(math.floor(value / activeTime * 3600)))
+        goldPerHour = formatMoney(value / activeTime * 3600)
     end
 
     cards[1].value:SetText(tostring(catches))
     cards[2].value:SetText(perHour ~= 0 and string.format(perHour < 10 and "%.1f" or "%.0f", perHour) or "-")
     cards[3].value:SetText(casts > 0 and string.format("%d%%", math.floor(catches / casts * 100 + 0.5)) or "-")
     cards[4].value:SetText(goldPerHour)
-    compactLine:SetText(L.STATS_LINE:format(formatTime(activeTime), casts, escapes, formatMoney(value)))
+    compactLine:SetText(L.STATS_LINE:format(formatTime(activeTime), casts, escapes))
+    valueText:SetText(value > 0 and L.STATS_VALUE:format(formatMoney(value)) or "")
     local advisor = ns.modules.Advisor
     advisorLine:SetText(advisor and advisor:StatusLine() or "")
 
@@ -506,6 +500,14 @@ local function buildContent()
         if index > 1 then
             local divider = card:CreateTexture(nil, "ARTWORK")
             divider:SetSize(1, SUMMARY_HEIGHT - 20)
+            -- Una línea de 1 puede caer entre dos píxeles de la pantalla y no pintarse.
+            if type(PixelUtil) == "table" and type(PixelUtil.SetWidth) == "function" then
+                pcall(PixelUtil.SetWidth, divider, 1, 1)
+            end
+            if type(divider.SetSnapToPixelGrid) == "function" then
+                divider:SetSnapToPixelGrid(false)
+                divider:SetTexelSnappingBias(0)
+            end
             divider:SetPoint("LEFT", card, "LEFT", 0, 0)
             divider:SetColorTexture(palette.panelBorder[1], palette.panelBorder[2], palette.panelBorder[3], 0.6)
         end
@@ -527,6 +529,10 @@ local function buildContent()
     headerText = createText(content, "GameFontNormal", "label", palette.title)
     headerText:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -HEADER_Y)
     headerText:SetText(L.STATS_ITEMS)
+
+    valueText = createText(content, "GameFontHighlightSmall", "small", palette.text)
+    valueText:SetPoint("BOTTOMRIGHT", content, "TOPRIGHT", 0, -(HEADER_Y + HEADER_HEIGHT - 2))
+    valueText:SetJustifyH("RIGHT")
 
     separator = content:CreateTexture(nil, "ARTWORK")
     separator:SetHeight(1)
@@ -576,7 +582,8 @@ local function buildContent()
         -- SetAtlas with the atlas size overrides the height; keep the bar thin.
         row.barBg:SetHeight(4)
 
-        row.barFill = row:CreateTexture(nil, "ARTWORK")
+        -- Subnivel por encima del fondo: en el mismo, el fondo tapaba el relleno.
+        row.barFill = row:CreateTexture(nil, "ARTWORK", nil, 1)
         row.barFill:SetHeight(4)
         row.barFill:SetPoint("LEFT", row.barBg, "LEFT", 0, 0)
         applyAtlas(row.barFill, "UI-Frame-Bar-Fill-Green", { 1, 1, 1, 1 })

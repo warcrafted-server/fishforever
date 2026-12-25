@@ -88,7 +88,8 @@ local translations = {
     SLASH_HELP_PRIVACY = "Muestra el aviso de privacidad y las opciones de compartir.",
 
     STATS_TITLE = "Sesión de pesca",
-    STATS_LINE = "Tiempo %s  ·  Lanzamientos %d  ·  Escapados %d  ·  Valor %s",
+    STATS_LINE = "Tiempo %s  ·  Lanzamientos %d  ·  Escapados %d",
+    STATS_VALUE = "Valor %s",
     STATS_CATCHES = "Capturas",
     STATS_PER_HOUR = "Por hora",
     STATS_SUCCESS = "Éxito",

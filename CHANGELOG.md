@@ -20,6 +20,10 @@ Menor: ventanas con el aspecto del juego y ayuda.
 - «Sesión de pesca»: un solo resumen en vez de cuatro cuadros, el oro por hora con las monedas del juego y tu habilidad y la zona junto al retrato.
 - Nombres más cortos en las opciones: algunos salían cortados. La explicación completa sigue al pasar el ratón.
 
+### Corregido
+
+- La barra de cada pez en la ventana de la sesión se llena según lo pescado: el fondo tapaba el relleno.
+
 ## [0.12.0] - 2026-12-25
 
 ### Añadido
