@@ -98,6 +98,20 @@ tanda, lineas = abrir(str(lua.globals().CODE2))
 assert tanda == 2 and lineas == ["c.1432.505.500.180662.21071.1", "z.1432.100.263.1.1.0"], lineas
 print("ok  apuntar y compartir")
 
+# Lo que salió de verdad en Páramos de Poniente: el juego dice siempre que viene del corcho.
+lua.execute("""
+    GUID="GameObject-0-57758-0-2423732-35591-6075C9A82E"
+    local function places() local t={} for _,s in ipairs(FishForeverDB.finds.places) do for id,n in pairs(s.items) do t[#t+1]=s.x.."."..tostring(s.object).."."..id.."."..n end end table.sort(t) return table.concat(t," ") end
+    local function clean() for _,s in ipairs(FishForeverDB.finds.places) do s.items={} end FishForeverDB.finds.places={} end
+    clean() AT={0.549,0.095}
+    for _,id in ipairs{6361,6361,6358,6358,6358,6358,6358,6303,6303,6361,6303,6361,6303,6303} do fish(id,1) end
+    assert(places()=="549.0.6303.5 549.0.6361.4 549.1.6358.5",places())
+    -- Dos seguidos no bastan, y si el jugador se mueve la cuenta empieza de cero.
+    clean() fish(6358,1) fish(6358,1) AT={0.7,0.2} fish(6358,1) fish(6361,1) assert(places()=="549.0.6358.2 700.0.6358.1 700.0.6361.1",places())
+    for i=1,5 do W:Link() W:Copied() end clean() assert(S:Count()==0)
+""")
+print("ok  banco o agua libre")
+
 lua.execute("""
     -- El aviso: descansando, sin pescar ni pelear, con bastantes peces y nunca antes de tiempo.
     FishForeverDB.share.asked=0 W.frame:Hide() for i=1,49 do fish(6291,1) end REST=true NOW=NOW+10 assert(not W:Due())

@@ -10,7 +10,11 @@ local Share = ns:NewModule("Share")
 local NEAR = 10          -- map units (0-1000): closer casts are the same spot
 local MAX_SPOTS = 400
 local BATCH_LINES = 1000 -- lines per link; the rest goes in the next one
-local BOBBER = 35591     -- loot source when fishing open water; a pool has its own object
+local BOBBER = 35591     -- loot source of every catch: this client does not name the pool
+local POOL = 1           -- a pool, told apart by the fish and not by the game
+local POOL_RUN = 3       -- the same pool fish this many times in a row
+-- Oily Blackmouth, Firefin Snapper, Raw Sagefish, Raw Greater Sagefish, Deviate Fish, Stonescale Eel.
+local POOL_FISH = { [6358] = true, [6359] = true, [21071] = true, [21153] = true, [6522] = true, [13422] = true }
 
 local function isSecret(value)
     return type(issecretvalue) == "function" and issecretvalue(value) or false
@@ -28,7 +32,7 @@ local function state()
     return ns.db.share
 end
 
--- Object the loot came from: 0 for open water, the pool's id, or nil if unknown.
+-- Object the loot came from: 0 for the bobber, the pool's id if the game gives one, or nil if unknown.
 function Share.LootObject()
     if type(GetLootSourceInfo) ~= "function" then
         return nil
@@ -56,15 +60,75 @@ local function findSpot(list, mapID, x, y, object)
     end
 end
 
+local function put(list, mapID, x, y, object, itemID, quantity)
+    local spot = findSpot(list, mapID, x, y, object)
+    if spot then
+        spot.items[itemID] = (spot.items[itemID] or 0) + quantity
+    end
+    return spot
+end
+
+-- Takes back a catch noted as open water, unless its link was already copied.
+local function takeBack(list, spot, itemID, quantity)
+    local left = (spot.items[itemID] or 0) - quantity
+    if left < 0 then
+        return false
+    end
+    spot.items[itemID] = left > 0 and left or nil
+    if not spot.catches and next(spot.items) == nil then
+        for index = #list, 1, -1 do
+            if list[index] == spot then
+                table.remove(list, index)
+            end
+        end
+    end
+    return true
+end
+
+-- Catches of the same pool fish in a row, from the same place. A pool gives nothing
+-- but its fish, so a run of them is a pool; so is a single one if its name was read
+-- under the pointer. Another fish ends the run: the bobber missed or the pool is gone.
+local run
+
+local function fromPool(list, mapID, x, y, itemID)
+    local pools = ns.modules.Pools
+    if not POOL_FISH[itemID] then
+        if run and run.pool and pools then
+            pools:Forget()
+        end
+        run = nil
+        return false
+    end
+    if not run or run.item ~= itemID or run.mapID ~= mapID
+        or (run.x - x) ^ 2 + (run.y - y) ^ 2 > NEAR ^ 2 then
+        run = { item = itemID, mapID = mapID, x = x, y = y, count = 0, open = {} }
+    end
+    run.count = run.count + 1
+    if not run.pool and (run.count >= POOL_RUN or pools and pools:Seen(itemID)) then
+        run.pool = true
+        for _, catch in ipairs(run.open) do
+            if takeBack(list, catch.spot, itemID, catch.quantity) then
+                put(list, mapID, catch.spot.x, catch.spot.y, POOL, itemID, catch.quantity)
+            end
+        end
+    end
+    return run.pool
+end
+
 -- Without a spot the catch still counts: Build sends it with its zone only.
 function Share:Add(mapID, x, y, object, itemID, quantity)
     local data = finds()
     if not data or type(data.places) ~= "table" or not (x and y) then
         return
     end
-    local spot = findSpot(data.places, mapID, math.floor(x * 1000 + 0.5), math.floor(y * 1000 + 0.5), object)
-    if spot then
-        spot.items[itemID] = (spot.items[itemID] or 0) + quantity
+    x, y = math.floor(x * 1000 + 0.5), math.floor(y * 1000 + 0.5)
+    local known = object and object ~= 0
+    if not known and fromPool(data.places, mapID, x, y, itemID) then
+        object = POOL
+    end
+    local spot = put(data.places, mapID, x, y, object, itemID, quantity)
+    if spot and not known and run and not run.pool then
+        run.open[#run.open + 1] = { spot = spot, quantity = quantity }
     end
 end
 
@@ -132,7 +196,8 @@ local function version()
 end
 
 -- "version~build~install~batch~line~line...". Lines:
---   c.map.x.y.object.item.count      caught there; 0.0 when the spot is unknown
+--   c.map.x.y.object.item.count      caught there; 0.0 when the spot is unknown.
+--                                    object: 0 open water, 1 a pool, empty if unknown
 --   s.map.x.y.catches                fished there, catch unknown (older versions)
 --   z.map.skill.lure.casts.catches.escapes
 -- "install" is a random number so the same player is not counted twice.
