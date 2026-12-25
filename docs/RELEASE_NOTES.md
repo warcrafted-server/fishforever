@@ -2,6 +2,7 @@
 
 ### Changed
 - The fishing session and fishing zones windows now look like the game's own profession window, with its background, panels and colors.
+- Shorter names in the options, so none is cut off. Hover over them for the full explanation.
 
 ### Added
 - Help, at the top of the options and with **/ff guide**: the address of our illustrated guide, ready to copy.
@@ -10,6 +11,7 @@
 
 ### Cambiado
 - Las ventanas «Sesión de pesca» y «Zonas de pesca» son ahora como la ventana de profesiones del juego, con su fondo, sus paneles y sus colores.
+- Nombres más cortos en las opciones, para que ninguno salga cortado. Pasa el ratón por encima para ver la explicación completa.
 
 ### Añadido
 - Ayuda, al principio de las opciones y con **/ff guide**: la dirección de nuestra guía con imágenes, lista para copiar.

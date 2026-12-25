@@ -6,8 +6,10 @@ local StatsWindow = {}
 ns.UI.StatsWindow = StatsWindow
 
 local FRAME_NAME = "FishForeverStats"
-local WIDTH = 380
+local WIDTH = 404
 local PADDING = 12
+-- Aire entre el recuadro del juego y lo que lleva dentro.
+local INSET_MARGIN = 10
 local CARD_HEIGHT = 54
 local CARD_GAP = 6
 local LINE_GAP = 8
@@ -241,7 +243,7 @@ local function contentWidth()
         end
     end
     if width <= 0 then
-        width = WIDTH - PADDING * 2
+        width = WIDTH - PADDING * 2 - INSET_MARGIN
     end
     return width
 end
@@ -258,7 +260,7 @@ local function frameOffsets()
     end
     local topOffset, bottomOffset = 34, PADDING
     local measured = false
-    if content == frame.Inset then
+    if frame.fishForeverInset then
         local okFrameTop, frameTop = pcall(frame.GetTop, frame)
         local okContentTop, contentTop = pcall(content.GetTop, content)
         if okFrameTop and okContentTop and type(frameTop) == "number" and type(contentTop) == "number" then
@@ -791,12 +793,12 @@ local function createFrame()
         end)
     end
 
-    content = frame.Inset
-    if content and (type(content.CreateFontString) ~= "function" or type(content.CreateTexture) ~= "function") then
-        content = nil
-    end
-    if not content then
-        content = CreateFrame("Frame", nil, frame)
+    content = CreateFrame("Frame", nil, frame.Inset or frame)
+    if frame.Inset then
+        frame.fishForeverInset = true
+        content:SetPoint("TOPLEFT", frame.Inset, "TOPLEFT", INSET_MARGIN, -INSET_MARGIN)
+        content:SetPoint("BOTTOMRIGHT", frame.Inset, "BOTTOMRIGHT", -INSET_MARGIN, INSET_MARGIN)
+    else
         content:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -34)
         content:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, PADDING)
     end
