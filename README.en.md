@@ -56,11 +56,12 @@ Left-click the minimap button to show or hide the floating button; Shift + drag 
 | `/ff zone` | Fishing advice for the current zone at your skill |
 | `/ff options` | Open the options panel (also Shift + right click on the minimap button) |
 | `/ff guide` | Show the address of the illustrated guide |
+| `/ff share` | Prepare the link to share what you caught |
 | `/ff stats` | Fishing session window (also Shift + left click on the minimap button) |
 
 ## Privacy
 
-Today FishForever sends nothing: catches are only saved on your computer. When sharing arrives, FishForever will share **only non-personal data** with your group and guild: pool coordinates, what is caught where, and counts. Never your character name or individual history. Sharing can be turned off in Options, and once off the addon stops sending. The addon never connects to the internet: to contribute to the community it generates a text string that you choose whether to paste on the Warcrafted website. Details in [docs/DISENO.md](docs/DISENO.md).
+FishForever never connects to the internet and sends nothing: what you catch is only saved on your computer. If you want to help improve it, `/ff share` prepares a link; paste it in your browser to see on a map what is in it and decide whether to send it. It only carries **non-personal data**: what is caught, where, how much and at which skill, plus a random number so the same catch is not counted twice. Never your character, account, realm or any date.
 
 ## Credits and license
 

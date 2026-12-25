@@ -31,16 +31,12 @@ Aspecto nativo del cliente moderno de WoW Forever, con plantillas y atlas compro
 ### Datos y privacidad
 
 - Solo datos no personales: coordenadas de bancos, qué se pesca y dónde, conteos. Nunca el nombre del personaje ni historial individual.
-- Compartición con grupo y hermandad **activada por defecto** y desactivable en Opciones; al desactivarla deja de enviar.
-- Aviso la primera vez y tras actualizaciones relevantes, con botones *Entendido* / *Opciones*.
-- Mensajes de addon con prefijo propio (API exacta pendiente de verificar en el cliente).
-- **Comunidad:** el addon no envía nada a internet. Genera una cadena exportable que el jugador pega en un formulario web de Warcrafted; una GitHub Action programada valida, agrega y publica los datos en el addon `FishForever_Data`. Un banco nuevo solo entra si lo reportan varios jugadores distintos.
-- Cada hallazgo se marca como compartido al exportar; hay contador de pendientes.
-- **Recordatorio** (Compartir / Más tarde / No preguntar más) por N capturas sin compartir (150), X días (14) o bancos nuevos. Nunca en combate ni pescando; máximo una vez al día; umbrales configurables.
+- Compartición solo a mano y por la web: `Modules/Share.lua` prepara un enlace con lo que falta por compartir, por tandas numeradas, y el jugador lo ve en <https://campfire.techmarc.es> antes de enviarlo. El formato está al principio de `Share:Build`.
+- **Recordatorio** (Compartir / Ahora no / No volver a avisar): cada 5 días como mucho, con 50 peces o más, descansando; nunca en combate, en mazmorras ni pescando.
 
 ### SavedVariables
 
-Desde la 0.1.0 incluyen `schemaVersion`, la estructura de hallazgos y la de consentimiento, con migraciones secuenciales para no romper los datos de los usuarios al actualizar.
+Desde la 0.1.0 incluyen `schemaVersion`, la estructura de hallazgos y lo ya compartido, con migraciones secuenciales para no romper los datos de los usuarios al actualizar.
 
 ## English
 
@@ -66,13 +62,9 @@ Desde la 0.1.0 incluyen `schemaVersion`, la estructura de hallazgos y la de cons
 ### Data and privacy
 
 - Non-personal data only: pool coordinates, what is caught where, counts. Never character names or individual history.
-- Group and guild sharing **on by default**, can be turned off in Options; once off, nothing is sent.
-- Notice on first run and after relevant updates, with *Got it* / *Options* buttons.
-- Addon messages with a custom prefix (exact API to be verified in the client).
-- **Community:** the addon never sends anything to the internet. It generates an exportable string the player pastes into a Warcrafted web form; a scheduled GitHub Action validates, aggregates and publishes the data in the `FishForever_Data` addon. A new pool is only accepted once several different players report it.
-- Each find is marked as shared on export; a pending counter is shown.
-- **Reminder** (Share / Later / Don't ask again) after N unshared catches (150), X days (14) or new pools. Never in combat or while fishing; at most once a day; thresholds configurable.
+- Sharing is manual and goes through the web: `Modules/Share.lua` prepares a link with what is still to be shared, in numbered batches, and the player sees it at <https://campfire.techmarc.es> before sending it. The format is described at the top of `Share:Build`.
+- **Reminder** (Share / Not now / Don't remind me again): every 5 days at most, with 50 fish or more, while resting; never in combat, in dungeons or while fishing.
 
 ### SavedVariables
 
-From 0.1.0 they include `schemaVersion`, the finds structure and the consent structure, with sequential migrations so user data is never broken on update.
+From 0.1.0 they include `schemaVersion`, the finds structure and what was already shared, with sequential migrations so user data is never broken on update.

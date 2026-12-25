@@ -5,6 +5,21 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.14.0] - 2026-12-25
+
+Menor: compartir lo pescado.
+
+### Añadido
+
+- Compartir lo que has pescado, con el botón «Compartir» de la ventana de la sesión, desde las opciones o con `/ff share`: prepara un enlace que pegas en tu navegador, ves en el mapa dónde has pescado y qué ha salido, y decides si lo envías. Solo van peces, sitios, cantidades y tu habilidad de pesca; nada del personaje, la cuenta ni el reino. Lo pescado con versiones anteriores también cuenta.
+- Un aviso para compartir, mientras descansas, cada cinco días como mucho y solo si hay al menos 50 peces. Se cierra con un clic y se puede apagar.
+- Se apuntan qué sale en cada sitio y los lanzamientos, capturas y escapes de cada zona según tu habilidad y el cebo.
+- `tests/test_share.py`.
+
+### Eliminado
+
+- `UI/Consent.lua`, un aviso de privacidad que nunca llegó a cargarse.
+
 ## [0.13.0] - 2026-12-25
 
 Menor: ventanas con el aspecto del juego y ayuda.

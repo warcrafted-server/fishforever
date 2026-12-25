@@ -700,6 +700,14 @@ local function buildContent()
             ns.UI.ZonesPopup:Toggle()
         end
     end)
+
+    local shareButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+    shareButton:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
+    shareButton:SetPoint("BOTTOM", content, "BOTTOM", 0, 0)
+    shareButton:SetText(L.SHARE_YES)
+    shareButton:SetScript("OnClick", function()
+        ns.UI.ShareWindow:Link()
+    end)
 end
 
 local function tryFrame(template)

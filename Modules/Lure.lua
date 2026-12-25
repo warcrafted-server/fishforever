@@ -271,6 +271,20 @@ function Lure:GetActive()
     return hasLure, remaining
 end
 
+function Lure:GetEnchantID()
+    if type(GetWeaponEnchantInfo) ~= "function" then
+        return 0
+    end
+    local ok, mainHand, _, _, enchantID = pcall(GetWeaponEnchantInfo)
+    if not ok or isSecret(mainHand) or not mainHand then
+        return 0
+    end
+    if isSecret(enchantID) or type(enchantID) ~= "number" then
+        return 0
+    end
+    return enchantID
+end
+
 function Lure:Duration()
     return LURE_DURATION
 end

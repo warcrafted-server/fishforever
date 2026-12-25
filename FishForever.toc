@@ -22,6 +22,8 @@ Data/Defaults.lua
 Data/Zones.lua
 Core/SavedVars.lua
 Modules/Recorder.lua
+Modules/ZoneStats.lua
+Modules/Share.lua
 Modules/Session.lua
 Modules/Lure.lua
 Modules/Bags.lua
@@ -38,5 +40,6 @@ UI/Skin.lua
 UI/StatsWindow.lua
 UI/ZonesPopup.lua
 UI/Web.lua
+UI/ShareWindow.lua
 UI/Options.lua
 Core/Diag.lua

@@ -127,6 +127,14 @@ local function registerPanel()
         layout:AddInitializer(CreateSettingsButtonInitializer(L.OPT_GUIDE, L.OPT_GUIDE_BUTTON, openGuide, L.OPT_GUIDE_TIP, true))
     end
 
+    addHeader(layout, "OPT_SEC_SHARE")
+    if type(CreateSettingsButtonInitializer) == "function" then
+        layout:AddInitializer(CreateSettingsButtonInitializer(L.OPT_SHARE, L.OPT_SHARE_BUTTON, function()
+            ns.UI.ShareWindow:Link()
+        end, L.OPT_SHARE_TIP, true))
+    end
+    addCheckbox(newCategory, "FishForever_ShareNotice", "notice", settings.share, true, "OPT_SHARE_NOTICE", "OPT_SHARE_NOTICE_TIP")
+
     addHeader(layout, "OPT_SEC_FISHING")
     addCheckbox(newCategory, "FishForever_AutoLoot", "autoLoot", settings, true, "OPT_AUTOLOOT", "OPT_AUTOLOOT_TIP")
     addCheckbox(newCategory, "FishForever_ShowInFishingMode", "showInFishingMode", settings.button, false, "OPT_SHOW_IN_MODE", "OPT_SHOW_IN_MODE_TIP")

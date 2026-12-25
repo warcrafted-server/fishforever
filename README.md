@@ -56,11 +56,12 @@ El clic izquierdo en el botón del minimapa muestra u oculta el botón flotador;
 | `/ff zone` | Consejo de pesca para la zona actual según tu nivel |
 | `/ff options` | Abre el panel de opciones (también Mayús + clic derecho en el minimapa) |
 | `/ff guide` | Muestra la dirección de la guía con imágenes |
+| `/ff share` | Prepara el enlace para compartir lo que has pescado |
 | `/ff stats` | Ventana de la sesión de pesca (también Mayús + clic izquierdo en el minimapa) |
 
 ## Privacidad
 
-Hoy FishForever no envía nada: las capturas se guardan solo en tu equipo. Cuando llegue la compartición, FishForever compartirá con tu grupo y hermandad **solo datos no personales**: coordenadas de bancos, qué se pesca y dónde, y conteos. Nunca el nombre del personaje ni un historial individual. La compartición podrá desactivarse en Opciones y, al desactivarla, el addon deja de enviar. El addon no se conecta a internet: para aportar a la comunidad generará una cadena de texto que tú decides si pegas en la web de Warcrafted. Detalles en [docs/DISENO.md](docs/DISENO.md).
+FishForever no se conecta a internet y no envía nada: lo que pescas se guarda solo en tu equipo. Si quieres ayudar a mejorarlo, `/ff share` prepara un enlace; al pegarlo en tu navegador ves en un mapa lo que lleva y decides si lo envías. Solo lleva **datos no personales**: qué se pesca, dónde, cuánto y con qué habilidad, y un número al azar para no contar dos veces lo mismo. Nunca tu personaje, tu cuenta, tu reino ni fechas.
 
 ## Créditos y licencia
 

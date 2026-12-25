@@ -17,6 +17,6 @@ ignore:
   - README.en.md
   - .luacheckrc
   - .gitignore
-  - UI/Consent.lua
   - tools
+  - tests
   - datos

@@ -130,6 +130,8 @@ local function recordLoot()
         finds.catches[mapID] = byMap
     end
 
+    local share = ns.modules.Share
+    local object = share and share.LootObject()
     local got = 0
     for slot = 1, (GetNumLootItems() or 0) do
         if not LootSlotHasItem or LootSlotHasItem(slot) then
@@ -145,6 +147,9 @@ local function recordLoot()
                     byMap[itemID] = entry
                 end
                 entry.total = entry.total + quantity
+                if share then
+                    share:Add(mapID, x, y, object, itemID, quantity)
+                end
                 got = got + 1
                 if ns.modules.Session then
                     ns.modules.Session:AddCatch(itemID, quantity, quality)
@@ -156,6 +161,9 @@ local function recordLoot()
         recordSpot(finds, mapID, x, y, time())
         if ns.modules.Session then
             ns.modules.Session:CountCatch()
+        end
+        if ns.modules.ZoneStats then
+            ns.modules.ZoneStats:Add("catches")
         end
     end
 end
