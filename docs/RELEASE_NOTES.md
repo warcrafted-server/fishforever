@@ -2,6 +2,8 @@
 
 ### Changed
 - The fishing session and fishing zones windows now look like the game's own profession window, with its background, panels and colors.
+- "Fishing zones" is bigger and uses the game's own Fishing profession artwork as its background.
+- "Fishing session": a single summary instead of four boxes, gold per hour with the game's coins, and your skill and zone next to the portrait.
 - Shorter names in the options, so none is cut off. Hover over them for the full explanation.
 
 ### Added
@@ -11,6 +13,8 @@
 
 ### Cambiado
 - Las ventanas «Sesión de pesca» y «Zonas de pesca» son ahora como la ventana de profesiones del juego, con su fondo, sus paneles y sus colores.
+- «Zonas de pesca» es más grande y lleva de fondo la ilustración de la profesión de Pesca del juego.
+- «Sesión de pesca»: un solo resumen en vez de cuatro cuadros, el oro por hora con las monedas del juego y tu habilidad y la zona junto al retrato.
 - Nombres más cortos en las opciones, para que ninguno salga cortado. Pasa el ratón por encima para ver la explicación completa.
 
 ### Añadido

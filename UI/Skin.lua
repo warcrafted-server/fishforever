@@ -252,6 +252,42 @@ function Skin.Card(frame, profession, fallbackProfession)
     card:Show()
 end
 
+-- Ilustración del oficio de fondo de una ventana, apoyada en su borde inferior y sin deformarla: si la
+-- ventana es más baja que el dibujo, se recorta por arriba, que es la parte lisa. La segunda capa,
+-- sumada, la realza: sola queda casi negra en una ventana pequeña.
+local BACKDROP_SIDE, BACKDROP_TOP, BACKDROP_BOTTOM = 3, 21, 3
+local BACKDROP_GLOW = 0.5
+
+function Skin.CardBackdrop(frame, profession)
+    if not frame or type(frame.CreateTexture) ~= "function" then return false end
+    local name = Skin.CardAtlas(profession)
+    if not name then return false end
+    local ok, info = pcall(C_Texture.GetAtlasInfo, name)
+    if not (ok and type(info) == "table" and info.leftTexCoord and (info.width or 0) > 0 and (info.height or 0) > 0) then
+        return false
+    end
+    local layers = frame.fishForeverCard
+    if not layers then
+        layers = { frame:CreateTexture(nil, "BACKGROUND", nil, 1), frame:CreateTexture(nil, "BACKGROUND", nil, 2) }
+        layers[2]:SetBlendMode("ADD")
+        layers[2]:SetAlpha(BACKDROP_GLOW)
+        frame.fishForeverCard = layers
+    end
+    local width = math.max(1, (frame:GetWidth() or 0) - 2 * BACKDROP_SIDE)
+    local full = width * info.height / info.width
+    local height = math.max(1, math.min(full, (frame:GetHeight() or 0) - BACKDROP_TOP - BACKDROP_BOTTOM))
+    local top = info.bottomTexCoord - (info.bottomTexCoord - info.topTexCoord) * height / full
+    for index = 1, #layers do
+        local layer = layers[index]
+        layer:SetAtlas(name)
+        layer:SetTexCoord(info.leftTexCoord, info.rightTexCoord, top, info.bottomTexCoord)
+        layer:ClearAllPoints()
+        layer:SetPoint("BOTTOM", frame, "BOTTOM", 0, BACKDROP_BOTTOM)
+        layer:SetSize(width, height)
+    end
+    return true
+end
+
 -- Marco de ranura del juego alrededor de un icono. Devuelve false si el cliente no lo tiene.
 function Skin.SlotFrame(frame)
     if not frame or type(frame.CreateTexture) ~= "function" then return false end

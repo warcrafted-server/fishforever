@@ -6,12 +6,18 @@ local ZonesPopup = {}
 ns.UI.ZonesPopup = ZonesPopup
 
 local FRAME_NAME = "FishForeverZones"
-local WIDTH = 300
+local WIDTH = 360
+-- Alto mínimo para que la mesa de pesca del fondo se vea entera.
+local MIN_HEIGHT = 340
+local FISHING = 356
 local PADDING = 12
 local LINE_HEIGHT = 16
+local LINE_SPACING = 3
 local ICON = 136245
 -- The native portrait hangs below the title bar; start the text under it.
-local NATIVE_TOP = 62
+local NATIVE_TOP = 68
+-- Franja junto al retrato, donde va la habilidad.
+local HEADER_X, HEADER_Y = 66, -36
 
 local Theme = ns.UI.Theme
 local palette = Theme.palette
@@ -112,7 +118,7 @@ local function buildLines()
     end
     if not skill then
         return {
-            { text = L.ADVISOR_NO_SKILL, color = palette.text, object = "GameFontHighlightSmall", fallback = "small" },
+            { text = L.ADVISOR_NO_SKILL, color = palette.text, object = "GameFontHighlight", fallback = "label", header = true },
         }
     end
 
@@ -120,8 +126,9 @@ local function buildLines()
     lines[#lines + 1] = {
         text = L.ADVISOR_SKILL:format(skill, maxSkill),
         color = palette.text,
-        object = "GameFontNormal",
-        fallback = "label",
+        object = "GameFontHighlightLarge",
+        fallback = "title",
+        header = true,
     }
 
     local mapID, name = advisor:CurrentZone()
@@ -130,7 +137,6 @@ local function buildLines()
         color = palette.text,
         object = "GameFontHighlightSmall",
         fallback = "small",
-        gapBefore = 2,
     }
 
     local clean, nextTier = advisor:Suggestions(skill)
@@ -198,27 +204,33 @@ function ZonesPopup:Refresh()
         line:SetText(data.text)
         line:SetTextColor(data.color[1], data.color[2], data.color[3], 1)
         line:SetWidth(width)
-        if data.gapBefore then
-            y = y + data.gapBefore
-        end
         line:ClearAllPoints()
-        line:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
         line:Show()
-        local height = line:GetStringHeight()
-        if type(height) ~= "number" or height <= 0 then
-            height = LINE_HEIGHT
+        if data.header and frame.fishForeverNative then
+            line:SetWidth(WIDTH - HEADER_X - PADDING)
+            line:SetPoint("TOPLEFT", frame, "TOPLEFT", HEADER_X, HEADER_Y)
+        else
+            y = y + (data.gapBefore or 0)
+            line:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
+            local height = line:GetStringHeight()
+            if type(height) ~= "number" or height <= 0 then
+                height = LINE_HEIGHT
+            end
+            y = y + math.ceil(height) + LINE_SPACING
         end
-        y = y + math.ceil(height)
     end
     for index = #lines + 1, #linePool do
         linePool[index]:Hide()
     end
 
     local topOffset, bottomOffset = contentOffsets()
-    local height = topOffset + y + PADDING + bottomOffset
+    local height = math.max(MIN_HEIGHT, topOffset + y + PADDING + bottomOffset)
     if height ~= frame.fishForeverHeight then
         frame.fishForeverHeight = height
         frame:SetHeight(height)
+        if frame.fishForeverNative and ns.UI.Skin and type(ns.UI.Skin.CardBackdrop) == "function" then
+            ns.UI.Skin.CardBackdrop(frame, FISHING)
+        end
     end
 end
 
@@ -251,6 +263,7 @@ local function createFrame()
         frame = tryFrame("BackdropTemplate") or CreateFrame("Frame", FRAME_NAME, UIParent)
     end
 
+    frame.fishForeverNative = native
     frame.fishForeverTop = native and NATIVE_TOP or 34
     if native then
         local portrait = false

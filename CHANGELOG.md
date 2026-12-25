@@ -16,6 +16,8 @@ Menor: ventanas con el aspecto del juego y ayuda.
 ### Cambiado
 
 - Las ventanas «Sesión de pesca» y «Zonas de pesca» tienen el aspecto de la ventana de profesiones del juego: su fondo, sus paneles y sus colores, y los textos ya no van pegados al borde.
+- «Zonas de pesca» es más grande y lleva de fondo la ilustración de la profesión de Pesca del juego.
+- «Sesión de pesca»: un solo resumen en vez de cuatro cuadros, el oro por hora con las monedas del juego y tu habilidad y la zona junto al retrato.
 - Nombres más cortos en las opciones: algunos salían cortados. La explicación completa sigue al pasar el ratón.
 
 ## [0.12.0] - 2026-12-25

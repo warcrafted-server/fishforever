@@ -10,12 +10,13 @@ local WIDTH = 404
 local PADDING = 12
 -- Aire entre el recuadro del juego y lo que lleva dentro.
 local INSET_MARGIN = 10
-local CARD_HEIGHT = 54
-local CARD_GAP = 6
+local SUMMARY_HEIGHT = 52
+local COLUMNS = 4
 local LINE_GAP = 8
 local LINE_HEIGHT = 16
-local ADVISOR_LINE_GAP = 2
-local ADVISOR_LINE_HEIGHT = 14
+-- Franja del juego entre la barra de título y el recuadro, a la derecha del retrato.
+local HEADER_X, HEADER_TOP, HEADER_BAND = 66, -24, 34
+local FALLBACK_TOP = 70
 local HEADER_GAP = 12
 local HEADER_HEIGHT = 16
 local SEPARATOR_GAP = 4
@@ -30,9 +31,8 @@ local BUTTON_HEIGHT = 22
 local CONFIRM_SECONDS = 3
 local FALLBACK_ICON = 136245
 
-local LINE_Y = CARD_HEIGHT + LINE_GAP
-local ADVISOR_Y = LINE_Y + LINE_HEIGHT + ADVISOR_LINE_GAP
-local HEADER_Y = ADVISOR_Y + ADVISOR_LINE_HEIGHT + HEADER_GAP
+local LINE_Y = SUMMARY_HEIGHT + LINE_GAP
+local HEADER_Y = LINE_Y + LINE_HEIGHT + HEADER_GAP
 local SEPARATOR_Y = HEADER_Y + HEADER_HEIGHT + SEPARATOR_GAP
 local ROWS_Y = SEPARATOR_Y + 1 + ROWS_GAP
 
@@ -43,6 +43,7 @@ local L = ns.L
 local QUALITY_HEX = { "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000" }
 
 local frame, content
+local summary
 local cards = {}
 local compactLine, advisorLine, headerText, separator
 local itemRows = {}
@@ -141,23 +142,31 @@ local function moneyText(copper)
     return table.concat(parts, " ")
 end
 
-local function formatMoney(copper, plain)
+local function formatMoney(copper)
     copper = math.max(0, math.floor(copper or 0))
-    if not plain then
-        if C_CurrencyInfo and type(C_CurrencyInfo.GetCoinTextureString) == "function" then
-            local ok, text = pcall(C_CurrencyInfo.GetCoinTextureString, copper)
-            if ok and type(text) == "string" and text ~= "" then
-                return text
-            end
+    if C_CurrencyInfo and type(C_CurrencyInfo.GetCoinTextureString) == "function" then
+        local ok, text = pcall(C_CurrencyInfo.GetCoinTextureString, copper)
+        if ok and type(text) == "string" and text ~= "" then
+            return text
         end
-        if type(GetCoinTextureString) == "function" then
-            local ok, text = pcall(GetCoinTextureString, copper)
-            if ok and type(text) == "string" and text ~= "" then
-                return text
-            end
+    end
+    if type(GetCoinTextureString) == "function" then
+        local ok, text = pcall(GetCoinTextureString, copper)
+        if ok and type(text) == "string" and text ~= "" then
+            return text
         end
     end
     return moneyText(copper)
+end
+
+-- Dos monedas como mucho: la columna es estrecha y lo demás no dice nada en una media por hora.
+local function roundMoney(copper)
+    if copper >= 1000000 then
+        return copper - copper % 10000
+    elseif copper >= 10000 then
+        return copper - copper % 100
+    end
+    return copper
 end
 
 local function sessionValue(data)
@@ -258,7 +267,7 @@ local function frameOffsets()
     if cachedTop then
         return cachedTop, cachedBottom
     end
-    local topOffset, bottomOffset = 34, PADDING
+    local topOffset, bottomOffset = FALLBACK_TOP, PADDING
     local measured = false
     if frame.fishForeverInset then
         local okFrameTop, frameTop = pcall(frame.GetTop, frame)
@@ -273,7 +282,7 @@ local function frameOffsets()
             measured = okFrameTop and okContentTop and type(frameTop) == "number" and type(contentTop) == "number"
         end
         if type(topOffset) ~= "number" or topOffset < 0 or topOffset > 120 then
-            topOffset = 34
+            topOffset = FALLBACK_TOP
             measured = false
         end
         if type(bottomOffset) ~= "number" or bottomOffset < 0 or bottomOffset > 120 then
@@ -293,12 +302,16 @@ end
 
 local function layout()
     local width = contentWidth()
-    local cardWidth = (width - CARD_GAP * 3) / 4
+    local columnWidth = width / COLUMNS
+    summary:SetWidth(width)
     for index = 1, #cards do
-        cards[index].frame:SetWidth(cardWidth)
+        local card = cards[index]
+        card.frame:SetWidth(columnWidth)
+        card.frame:SetPoint("TOPLEFT", summary, "TOPLEFT", (index - 1) * columnWidth, 0)
+        card.value:SetWidth(columnWidth - 4)
+        card.label:SetWidth(columnWidth - 4)
     end
     compactLine:SetWidth(width)
-    advisorLine:SetWidth(width)
     separator:SetWidth(width)
     emptyText:SetWidth(width)
     for index = 1, #itemRows do
@@ -365,16 +378,11 @@ local function refresh()
 
     local goldPerHour = "-"
     if activeTime >= 60 and value > 0 then
-        local perHour = math.floor(value / activeTime * 3600)
-        -- The card is narrow: from 1 gold on, copper is noise and overflows.
-        if perHour >= 10000 then
-            perHour = perHour - perHour % 100
-        end
-        goldPerHour = formatMoney(perHour, true)
+        goldPerHour = formatMoney(roundMoney(math.floor(value / activeTime * 3600)))
     end
 
     cards[1].value:SetText(tostring(catches))
-    cards[2].value:SetText(perHour ~= 0 and string.format("%.1f", perHour) or "-")
+    cards[2].value:SetText(perHour ~= 0 and string.format(perHour < 10 and "%.1f" or "%.0f", perHour) or "-")
     cards[3].value:SetText(casts > 0 and string.format("%d%%", math.floor(catches / casts * 100 + 0.5)) or "-")
     cards[4].value:SetText(goldPerHour)
     compactLine:SetText(L.STATS_LINE:format(formatTime(activeTime), casts, escapes, formatMoney(value)))
@@ -473,22 +481,34 @@ end
 
 local function buildContent()
     local labels = { L.STATS_CATCHES, L.STATS_PER_HOUR, L.STATS_SUCCESS, L.STATS_GOLD_HOUR }
-    for index = 1, 4 do
-        local card = createPanel(content)
-        card:SetHeight(CARD_HEIGHT)
-        if index == 1 then
-            card:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
-        else
-            card:SetPoint("TOPLEFT", cards[index - 1].frame, "TOPRIGHT", CARD_GAP, 0)
-        end
+    summary = createPanel(content)
+    summary:SetHeight(SUMMARY_HEIGHT)
+    summary:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+    for index = 1, COLUMNS do
+        local card = CreateFrame("Frame", nil, summary)
+        card:SetHeight(SUMMARY_HEIGHT)
 
-        local value = createText(card, "GameFontNormalHuge", "title", { 1, 1, 1, 1 })
-        value:SetPoint("TOP", card, "TOP", 0, -6)
+        local value = createText(card, "GameFontHighlightLarge", "title", { 1, 1, 1, 1 })
+        value:SetPoint("CENTER", card, "TOP", 0, -19)
         value:SetText("-")
 
-        local label = createText(card, "GameFontNormalSmall", "small", palette.textDim)
-        label:SetPoint("BOTTOM", card, "BOTTOM", 0, 6)
+        local label = createText(card, "GameFontNormalSmall", "small", palette.title)
+        label:SetPoint("CENTER", card, "BOTTOM", 0, 14)
         label:SetText(labels[index])
+
+        for _, text in ipairs({ value, label }) do
+            text:SetJustifyH("CENTER")
+            if type(text.SetWordWrap) == "function" then
+                text:SetWordWrap(false)
+            end
+        end
+
+        if index > 1 then
+            local divider = card:CreateTexture(nil, "ARTWORK")
+            divider:SetSize(1, SUMMARY_HEIGHT - 20)
+            divider:SetPoint("LEFT", card, "LEFT", 0, 0)
+            divider:SetColorTexture(palette.panelBorder[1], palette.panelBorder[2], palette.panelBorder[3], 0.6)
+        end
 
         cards[index] = { frame = card, value = value, label = label }
     end
@@ -497,8 +517,11 @@ local function buildContent()
     compactLine:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -LINE_Y)
     compactLine:SetText("")
 
-    advisorLine = createText(content, "GameFontHighlightSmall", "small", palette.textDim)
-    advisorLine:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -ADVISOR_Y)
+    advisorLine = createText(content, "GameFontHighlightSmall", "small", palette.text)
+    advisorLine:SetPoint("TOPLEFT", frame, "TOPLEFT", HEADER_X, HEADER_TOP)
+    advisorLine:SetSize(WIDTH - HEADER_X - PADDING, HEADER_BAND)
+    advisorLine:SetJustifyH("LEFT")
+    advisorLine:SetJustifyV("MIDDLE")
     advisorLine:SetText("")
 
     headerText = createText(content, "GameFontNormal", "label", palette.title)
@@ -799,7 +822,7 @@ local function createFrame()
         content:SetPoint("TOPLEFT", frame.Inset, "TOPLEFT", INSET_MARGIN, -INSET_MARGIN)
         content:SetPoint("BOTTOMRIGHT", frame.Inset, "BOTTOMRIGHT", -INSET_MARGIN, INSET_MARGIN)
     else
-        content:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -34)
+        content:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -FALLBACK_TOP)
         content:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, PADDING)
     end
 
