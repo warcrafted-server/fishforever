@@ -7,6 +7,7 @@
 - A short reminder while you rest, every five days at most and only with 50 fish or more. One click closes it, and you can turn it off in the options.
 
 ### Changed
+- New minimap icon, a hook with its worm that is easier to tell apart.
 - Everything is one click away: left-click the minimap icon to open your session, with buttons for zones, sharing, options and reset. Showing or hiding the floating button is now Shift + left-click.
 
 ## 0.14.0 (2026-12-25)
@@ -18,6 +19,7 @@
 - Un aviso corto mientras descansas, cada cinco días como mucho y solo con 50 peces o más. Se cierra con un clic y se puede apagar en las opciones.
 
 ### Cambiado
+- Icono nuevo en el minimapa, un anzuelo con su gusano que se distingue mejor.
 - Todo a un clic: el clic izquierdo en el icono del minimapa abre tu sesión, con botones para las zonas, compartir, las opciones y reiniciar. Mostrar u ocultar el botón flotador pasa a Mayús + clic izquierdo.
 
 ## 0.13.0 (2026-12-25)

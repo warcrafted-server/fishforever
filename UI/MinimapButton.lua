@@ -6,7 +6,7 @@ local MinimapButton = {}
 ns.UI.MinimapButton = MinimapButton
 
 local BUTTON_NAME = "FishForeverMinimapButton"
-local ICON = 136245
+local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\MinimapIcon"
 local BORDER = "Interface\\Minimap\\MiniMap-TrackingBorder"
 local BACKGROUND = "Interface\\Minimap\\UI-Minimap-Background"
 local HIGHLIGHT = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
@@ -128,7 +128,7 @@ local function createButton()
     background:SetPoint("CENTER")
 
     local icon = b:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture(ICON)
+    icon:SetTexture(ICON, nil, nil, "TRILINEAR")
     icon:SetSize(20, 20)
     icon:SetPoint("CENTER")
 
