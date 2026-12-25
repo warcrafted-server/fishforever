@@ -111,12 +111,21 @@ local function onMinimapHide(value)
     end
 end
 
+local function openGuide()
+    ns.OpenWeb(L.ADDON_NAME, "fishforever")
+end
+
 local function registerPanel()
     local newCategory, layout = Settings.RegisterVerticalLayoutCategory(L.ADDON_NAME)
     if not newCategory or not layout then
         return
     end
     local settings = ns.db.settings
+
+    addHeader(layout, "OPT_SEC_HELP")
+    if type(CreateSettingsButtonInitializer) == "function" then
+        layout:AddInitializer(CreateSettingsButtonInitializer(L.OPT_GUIDE, L.OPT_GUIDE_BUTTON, openGuide, L.OPT_GUIDE_TIP, true))
+    end
 
     addHeader(layout, "OPT_SEC_FISHING")
     addCheckbox(newCategory, "FishForever_AutoLoot", "autoLoot", settings, true, "OPT_AUTOLOOT", "OPT_AUTOLOOT_TIP")
@@ -223,3 +232,4 @@ end
 ns.UI.Options = { Open = openOptions }
 
 ns:RegisterSlashCommand("options", openOptions, "SLASH_HELP_OPTIONS")
+ns:RegisterSlashCommand("guide", openGuide, "SLASH_HELP_GUIDE")

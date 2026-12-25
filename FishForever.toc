@@ -34,7 +34,9 @@ UI/BobberSkins.lua
 UI/BobberButton.lua
 UI/LureButton.lua
 UI/MinimapButton.lua
+UI/Skin.lua
 UI/StatsWindow.lua
 UI/ZonesPopup.lua
+UI/Web.lua
 UI/Options.lua
 Core/Diag.lua

@@ -5,6 +5,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.13.0] - 2026-12-25
+
+Menor: ventanas con el aspecto del juego y ayuda.
+
+### Añadido
+
+- Ayuda, al principio de las opciones y con `/ff guide`: la dirección de la guía con imágenes en la web, lista para copiar.
+
+### Cambiado
+
+- Las ventanas «Sesión de pesca» y «Zonas de pesca» tienen el aspecto de la ventana de profesiones del juego: su fondo, sus paneles y sus colores.
+
 ## [0.12.0] - 2026-12-25
 
 ### Añadido

@@ -55,6 +55,7 @@ El clic izquierdo en el botón del minimapa muestra u oculta el botón flotador;
 | `/ff minimap` | Muestra u oculta el botón del minimapa |
 | `/ff zone` | Consejo de pesca para la zona actual según tu nivel |
 | `/ff options` | Abre el panel de opciones (también Mayús + clic derecho en el minimapa) |
+| `/ff guide` | Muestra la dirección de la guía con imágenes |
 | `/ff stats` | Ventana de la sesión de pesca (también Mayús + clic izquierdo en el minimapa) |
 
 ## Privacidad
@@ -74,4 +75,4 @@ Las copias y los forks deben conservar esta atribución y enlazar a https://gith
 
 Este proyecto no contiene material de terceros.
 
-Web: https://portal.warcrafted.com/
+Web: https://campfire.techmarc.es/fishforever

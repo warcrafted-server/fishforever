@@ -11,18 +11,18 @@ local function hex(value)
     }
 end
 
--- Same family as Lorewake and FarmAdvisor (UI-4 mockup tokens), see docs/DISENO.md.
+-- Aspecto de la ventana de profesiones del juego: fondos marrones, bordes de bronce y títulos en dorado, ver docs/DISENO.md.
 local palette = {
-    windowBg = hex("15100b"),
-    barBg = hex("1d160f"),
-    panelBg = hex("191209"),
-    highlightBg = hex("221910"),
-    windowBorder = hex("5a4630"),
-    panelBorder = hex("2e2418"),
-    title = hex("e6b84a"),
-    sectionLabel = hex("c9a24a"),
-    text = hex("e9dfc8"),
-    textDim = hex("a3957c"),
+    windowBg = hex("1a120a"),
+    barBg = hex("291c0f"),
+    panelBg = hex("0d0905"),
+    highlightBg = hex("422e17"),
+    windowBorder = hex("9e804d"),
+    panelBorder = hex("735938"),
+    title = hex("ffd100"),
+    sectionLabel = hex("ffd100"),
+    text = hex("ffffff"),
+    textDim = hex("b8b8b8"),
     ok = hex("7fe08a"),
     missing = hex("ff6b62"),
     amber = hex("f2d43a"),

@@ -55,6 +55,7 @@ Left-click the minimap button to show or hide the floating button; Shift + drag 
 | `/ff minimap` | Show or hide the minimap button |
 | `/ff zone` | Fishing advice for the current zone at your skill |
 | `/ff options` | Open the options panel (also Shift + right click on the minimap button) |
+| `/ff guide` | Show the address of the illustrated guide |
 | `/ff stats` | Fishing session window (also Shift + left click on the minimap button) |
 
 ## Privacy
@@ -74,4 +75,4 @@ Copies and forks must keep this attribution and link to https://github.com/warcr
 
 This project contains no third-party material.
 
-Website: https://portal.warcrafted.com/
+Website: https://campfire.techmarc.es/fishforever

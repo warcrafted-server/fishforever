@@ -1,3 +1,19 @@
+## 0.13.0 (2026-12-25)
+
+### Changed
+- The fishing session and fishing zones windows now look like the game's own profession window, with its background, panels and colors.
+
+### Added
+- Help, at the top of the options and with **/ff guide**: the address of our illustrated guide, ready to copy.
+
+## 0.13.0 (2026-12-25)
+
+### Cambiado
+- Las ventanas «Sesión de pesca» y «Zonas de pesca» son ahora como la ventana de profesiones del juego, con su fondo, sus paneles y sus colores.
+
+### Añadido
+- Ayuda, al principio de las opciones y con **/ff guide**: la dirección de nuestra guía con imágenes, lista para copiar.
+
 ## 0.12.0 (2026-12-25)
 
 ### Added

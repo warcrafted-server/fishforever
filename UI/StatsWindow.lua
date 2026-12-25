@@ -460,20 +460,25 @@ local function refresh()
     end
 end
 
+local function createPanel(parent)
+    local ok, created = pcall(CreateFrame, "Frame", nil, parent, "BackdropTemplate")
+    local panel = (ok and created) or CreateFrame("Frame", nil, parent)
+    if ns.UI.Skin and type(ns.UI.Skin.Panel) == "function" then
+        ns.UI.Skin.Panel(panel)
+    end
+    return panel
+end
+
 local function buildContent()
     local labels = { L.STATS_CATCHES, L.STATS_PER_HOUR, L.STATS_SUCCESS, L.STATS_GOLD_HOUR }
     for index = 1, 4 do
-        local card = CreateFrame("Frame", nil, content)
+        local card = createPanel(content)
         card:SetHeight(CARD_HEIGHT)
         if index == 1 then
             card:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
         else
             card:SetPoint("TOPLEFT", cards[index - 1].frame, "TOPRIGHT", CARD_GAP, 0)
         end
-
-        local background = card:CreateTexture(nil, "BACKGROUND")
-        background:SetAllPoints(card)
-        applyAtlas(background, "PetList-ButtonBackground", { palette.panelBg[1], palette.panelBg[2], palette.panelBg[3], 0.9 })
 
         local value = createText(card, "GameFontNormalHuge", "title", { 1, 1, 1, 1 })
         value:SetPoint("TOP", card, "TOP", 0, -6)
@@ -504,17 +509,12 @@ local function buildContent()
     separator:SetColorTexture(palette.panelBorder[1], palette.panelBorder[2], palette.panelBorder[3], 0.8)
 
     for index = 1, MAX_ITEM_ROWS do
-        local row = CreateFrame("Frame", nil, content)
+        local row = createPanel(content)
         row:SetHeight(ROW_HEIGHT)
         row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(ROWS_Y + (index - 1) * ROW_HEIGHT))
         if row.EnableMouse then
             row:EnableMouse(true)
         end
-
-        local background = row:CreateTexture(nil, "BACKGROUND")
-        background:SetAllPoints(row)
-        applyAtlas(background, "PetList-ButtonBackground", { palette.panelBg[1], palette.panelBg[2], palette.panelBg[3], 0.9 })
-        row.background = background
 
         local highlight = row:CreateTexture(nil, "HIGHLIGHT")
         highlight:SetAllPoints(row)
@@ -606,7 +606,9 @@ local function buildContent()
     else
         local okBackdrop, backdropButton = pcall(CreateFrame, "Button", nil, content, "BackdropTemplate")
         resetButton = (okBackdrop and backdropButton) or CreateFrame("Button", nil, content)
-        if resetButton.SetBackdrop then
+        if ns.UI.Skin and type(ns.UI.Skin.Panel) == "function" then
+            ns.UI.Skin.Panel(resetButton)
+        elseif resetButton.SetBackdrop then
             resetButton:SetBackdrop(Theme.backdrop)
             resetButton:SetBackdropColor(palette.panelBg[1], palette.panelBg[2], palette.panelBg[3], 1)
             resetButton:SetBackdropBorderColor(palette.panelBorder[1], palette.panelBorder[2], palette.panelBorder[3], 1)
@@ -642,7 +644,9 @@ local function buildContent()
     else
         local okBackdrop, backdropButton = pcall(CreateFrame, "Button", nil, content, "BackdropTemplate")
         zonesButton = (okBackdrop and backdropButton) or CreateFrame("Button", nil, content)
-        if zonesButton.SetBackdrop then
+        if ns.UI.Skin and type(ns.UI.Skin.Panel) == "function" then
+            ns.UI.Skin.Panel(zonesButton)
+        elseif zonesButton.SetBackdrop then
             zonesButton:SetBackdrop(Theme.backdrop)
             zonesButton:SetBackdropColor(palette.panelBg[1], palette.panelBg[2], palette.panelBg[3], 1)
             zonesButton:SetBackdropBorderColor(palette.panelBorder[1], palette.panelBorder[2], palette.panelBorder[3], 1)
@@ -700,7 +704,11 @@ local function createFrame()
     local y = type(stats) == "table" and stats.y or 0
     frame:SetPoint(point, UIParent, point, x, y)
 
-    if not native and frame.SetBackdrop then
+    if native then
+        if ns.UI.Skin and type(ns.UI.Skin.Background) == "function" then
+            ns.UI.Skin.Background(frame)
+        end
+    elseif frame.SetBackdrop then
         frame:SetBackdrop(Theme.backdrop)
         frame:SetBackdropColor(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 1)
         frame:SetBackdropBorderColor(palette.windowBorder[1], palette.windowBorder[2], palette.windowBorder[3], 1)

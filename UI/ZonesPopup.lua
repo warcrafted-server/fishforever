@@ -271,7 +271,11 @@ local function createFrame()
         frame:EnableMouse(true)
     end
 
-    if not native and frame.SetBackdrop then
+    if native then
+        if ns.UI.Skin and type(ns.UI.Skin.Background) == "function" then
+            ns.UI.Skin.Background(frame)
+        end
+    elseif frame.SetBackdrop then
         frame:SetBackdrop(Theme.backdrop)
         frame:SetBackdropColor(palette.windowBg[1], palette.windowBg[2], palette.windowBg[3], 1)
         frame:SetBackdropBorderColor(palette.windowBorder[1], palette.windowBorder[2], palette.windowBorder[3], 1)

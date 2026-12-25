@@ -23,8 +23,9 @@ Aspecto nativo del cliente moderno de WoW Forever, con plantillas y atlas compro
 
 - Botones de acción: `ActionButtonTemplate` seguido de `SecureActionButtonTemplate` (la plantilla segura va la última para que su gestor de clics no quede sustituido). Tecla abreviada en la esquina, barrido nativo y resaltado de ratón atenuado.
 - Tres estilos del botón flotador: anillo (por defecto), barra y cuadrado minimalista, dibujados por `UI/BobberSkins.lua` con el botón del cebo integrado.
-- Ventanas: `ButtonFrameTemplate` (o `PortraitFrameTemplate`) con retrato, título y cierre nativos; botones `UIPanelButtonTemplate`; filas con los atlas `PetList-ButtonBackground` y `PetList-ButtonHighlight`; bordes de objeto `loottab-set-itemborder-white` teñidos por rareza.
+- Ventanas: `ButtonFrameTemplate` (o `PortraitFrameTemplate`) con retrato, título y cierre nativos; fondo de página `Profession-Background-Template2`; botones `UIPanelButtonTemplate`; paneles internos con `Professions-background-summarylist` y su marco interior; resaltado `PetList-ButtonHighlight`; bordes de objeto `loottab-set-itemborder-white` teñidos por rareza.
 - Fuentes del juego (`GameFontNormal`, `GameFontHighlight`…) mediante `Theme:SetFont`, con reserva si faltan.
+- Colores de las ventanas con el aspecto de la ventana de profesiones del juego: fondo de página marrón `#1a120a`, barras `#291c0f`, paneles `#0d0905`, resaltados `#422e17`, bordes de bronce `#9e804d` y `#735938`, títulos en dorado Blizzard `#ffd100`, texto blanco y gris `#b8b8b8`, sin azul.
 - Colores de estado: correcto `#7fe08a`, ámbar `#f2d43a`, falta `#ff6b62` (temporizadores verde → ámbar → rojo) y naranja `#ff8a3d` para avisos.
 
 ### Datos y privacidad
