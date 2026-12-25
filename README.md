@@ -12,7 +12,8 @@ Addon de pesca para **WoW Forever**: botón flotador de un toque, caja de aparej
 - **Una tecla para lanzar y recoger:** una pulsación = una acción. No es un bot: nunca lanza ni recoge solo.
 - **El botín va directo a las bolsas.**
 - **Cebos con una pulsación:** el botón de cebo (o su tecla) pone el mejor cebo de tus bolsas y muestra su tiempo restante; avisa cuando se acaba.
-- **Oye la picada:** al pescar suben los efectos de sonido y bajan la música y el ambiente.
+- **Ve la picada:** cuando pica un pez, el botón flotador cambia de icono y de color y parpadea, también si estás en otra ventana. El sonido del juego y los efectos tienen que estar activados, aunque el volumen sea muy bajo. No recoge por ti.
+- **Oye la picada:** al pescar suben los efectos de sonido y se silencian la música, el ambiente y las voces.
 - **Aspecto nativo:** botones de acción como los de tus barras (tecla, barrido de tiempo, destello al capturar), y **botón en el minimapa**.
 - **Tres estilos de botón:** anillo, barra y cuadrado minimalista, con el botón del cebo integrado en cada uno (en Opciones o con `/ff style`).
 - **Asesor de zona y nivel** (`/ff zone`): si puedes pescar donde estás y qué zonas probar.

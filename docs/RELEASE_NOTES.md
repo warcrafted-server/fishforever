@@ -1,3 +1,17 @@
+## 0.12.0 (2026-12-25)
+
+### Added
+- The floating button shows when a fish bites: it turns into a light blue fish, pulses and says "Fish on! Reel in". If the game is not the active window, its taskbar button blinks too. It goes by the game's own splash, however low your volume; game sound and sound effects must be on. It never loots for you.
+- "Silence everything but sound effects" (on): music, ambience and voices are practically muted while you fish, then your volumes come back.
+- "Show when a fish bites" and "Also when another window is active", which keeps the game sound on in the background only while you fish.
+
+## 0.12.0 (2026-12-25)
+
+### Añadido
+- El botón flotador muestra cuándo pica un pez: pasa a ser un pez azul claro, parpadea y pone «¡Ha picado! Recoge». Si el juego no es la ventana activa, también parpadea en la barra de tareas. Se guía por el chapoteo del propio juego, por bajo que tengas el volumen; el sonido y los efectos tienen que estar activados. No recoge por ti.
+- «Silenciar todo menos los efectos» (activado): la música, el ambiente y las voces quedan casi en silencio mientras pescas y después vuelven tus volúmenes.
+- «Mostrar cuándo pica un pez» y «También con otra ventana activa», que mantiene el sonido del juego en segundo plano solo mientras pescas.
+
 ## 0.11.3 (2026-12-17)
 
 ### Fixed

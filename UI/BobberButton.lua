@@ -160,6 +160,11 @@ local function refresh()
             color = Theme:TimerColor(remaining),
             hint = lootHint(),
         }
+        if ns.modules.BiteWatch:IsBiting() then
+            state.phase = "bite"
+            state.color = palette.bite
+            state.hint = L.STATUS_BITE
+        end
     elseif resultPhase and now < resultUntil then
         state = { phase = resultPhase, hint = resultText, color = resultColor }
     else

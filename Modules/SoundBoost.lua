@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 
--- The client fires no event when a fish bites, so the alert is the game's own
--- splash sound made audible: effects up, music and ambience down while fishing.
+-- Makes the splash of a bite audible: effects up, music and ambience down
+-- while fishing. BiteWatch sees that same sound, so the game must also keep
+-- its sound on when another window is active.
 
 local SoundBoost = ns:NewModule("SoundBoost")
 
@@ -12,6 +13,11 @@ local BOOST = {
     Sound_SFXVolume = "1.0",
 }
 local DIM_CVARS = { "Sound_MusicVolume", "Sound_AmbienceVolume" }
+local MUTE_CVARS = { "Sound_MusicVolume", "Sound_AmbienceVolume", "Sound_DialogVolume" }
+-- Not zero: the client stops the music at zero and does not take it up again.
+local MUTED = 0.01
+
+local BACKGROUND_CVAR = "Sound_EnableSoundWhenGameIsInBG"
 
 local restoreToken = 0
 
@@ -53,10 +59,19 @@ end
 function SoundBoost:Start()
     restoreToken = restoreToken + 1
     local alert = ns.db and ns.db.settings.alert
-    if not alert or not enabled() or alert.savedVolumes then
+    local background = alert and alert.bite and alert.background
+    if not alert or alert.savedVolumes or not (enabled() or background) then
         return
     end
     local saved = {}
+    alert.savedVolumes = saved
+    if background then
+        saved[BACKGROUND_CVAR] = getCVar(BACKGROUND_CVAR)
+        setCVar(BACKGROUND_CVAR, "1")
+    end
+    if not enabled() then
+        return
+    end
     if alert.boostSFX then
         for name, value in pairs(BOOST) do
             saved[name] = getCVar(name)
@@ -70,16 +85,16 @@ function SoundBoost:Start()
     elseif factor > 1 then
         factor = 1
     end
-    for index = 1, #DIM_CVARS do
-        local name = DIM_CVARS[index]
+    local names = alert.mute and MUTE_CVARS or DIM_CVARS
+    for index = 1, #names do
+        local name = names[index]
         local current = getCVar(name)
         saved[name] = current
         local number = tonumber(current)
         if number then
-            setCVar(name, string.format("%.2f", number * factor))
+            setCVar(name, string.format("%.2f", alert.mute and math.min(number, MUTED) or number * factor))
         end
     end
-    alert.savedVolumes = saved
 end
 
 function SoundBoost:Restore()

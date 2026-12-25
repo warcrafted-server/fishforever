@@ -5,6 +5,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.12.0] - 2026-12-25
+
+### Añadido
+
+- El botón flotador avisa cuando pica un pez: cambia a un icono de pez en azul claro, parpadea y pone «¡Ha picado! Recoge». Si el juego no es la ventana activa, también parpadea en la barra de tareas. Se guía por el chapoteo del propio juego, sin depender del volumen; el sonido y los efectos tienen que estar activados. No recoge por ti.
+- «Silenciar todo menos los efectos» (activado): mientras pescas, la música, el ambiente y las voces quedan casi en silencio y después vuelven tus volúmenes. Si lo apagas, vale el porcentaje de música y ambiente de siempre.
+- Dos opciones más: «Mostrar cuándo pica un pez» y «También con otra ventana activa», que mantiene el sonido del juego en segundo plano solo mientras pescas.
+
 ## [0.11.3] - 2026-12-17
 
 ### Corregido

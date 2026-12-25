@@ -37,6 +37,8 @@ local CIRCLE_MASK_ATLAS = "CircleMaskScalable"
 local CIRCLE_MASK_TEXTURE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 local SPARK_TEXTURE = "Interface\\CastingBar\\UI-CastingBar-Spark"
 local ICON_ID = 136245
+local BITE_ICON = "Interface\\Icons\\INV_Misc_Fish_02"
+local BITE_PULSE = 9 -- radians per second
 
 -- Ring style: 68x68 compass medallion.
 local RING_SIZE = 68
@@ -344,6 +346,11 @@ end
 local function syncAmbientGlow(skin, phase, color)
     local glow = skin.glow
     if not glow then
+        return
+    end
+    if phase == "bite" then
+        setColor(glow, palette.bite, 1)
+        glow:Show()
         return
     end
     if skin.style == "ring" then
@@ -960,7 +967,29 @@ function BobberSkins:Flash(button, phase)
     end
 end
 
--- state = { phase = "idle"|"fishing"|"caught"|"escaped", fraction, seconds,
+-- A bite must be seen from the corner of the eye: another icon, another color
+-- and a strong pulse until the line comes in.
+local function syncBite(skin, biting)
+    local texture = activeFlash(skin)
+    if biting and texture then
+        local wave = 0.5 + 0.5 * math.sin(GetTime() * BITE_PULSE)
+        setColor(texture, palette.bite, 0.25 + 0.65 * wave)
+        texture:Show()
+    end
+    if biting == (skin.biting or false) then
+        return
+    end
+    skin.biting = biting
+    skin.flashToken = skin.flashToken + 1
+    if skin.icon then
+        skin.icon:SetTexture(biting and BITE_ICON or ICON_ID)
+    end
+    if not biting and texture then
+        texture:Hide()
+    end
+end
+
+-- state = { phase = "idle"|"fishing"|"bite"|"caught"|"escaped", fraction, seconds,
 --           color = {r,g,b}, hint = string }
 function BobberSkins:Update(button, state)
     local skin = button and button.skin
@@ -975,8 +1004,8 @@ function BobberSkins:Update(button, state)
         local bar = skin.bar
         local timeText = skin.barTime
         local barColor
-        if phase == "fishing" then
-            bar:SetValue(state.fraction or 0)
+        if phase == "fishing" or phase == "bite" then
+            bar:SetValue(phase == "bite" and 1 or state.fraction or 0)
             barColor = color
             if skin.status then
                 skin.status:SetText(state.hint or "")
@@ -1020,8 +1049,8 @@ function BobberSkins:Update(button, state)
         -- plain black swipe without numbers.
         local bar = skin.bar
         local barColor
-        if phase == "fishing" then
-            bar:SetValue(state.fraction or 0)
+        if phase == "fishing" or phase == "bite" then
+            bar:SetValue(phase == "bite" and 1 or state.fraction or 0)
             barColor = color
         elseif phase == "caught" or phase == "escaped" then
             bar:SetValue(1)
@@ -1066,6 +1095,8 @@ function BobberSkins:Update(button, state)
 
     syncStatusPill(skin)
     syncHotkeyPill(skin)
+
+    syncBite(skin, phase == "bite")
 
     if phase ~= skin.phase then
         skin.phase = phase

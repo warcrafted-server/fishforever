@@ -12,7 +12,8 @@ Fishing addon for **WoW Forever**: one-touch bobber button, tackle box with lure
 - **One key to cast and loot:** one press = one action. It is not a bot: it never casts or loots on its own.
 - **Loot goes straight to your bags.**
 - **Lures with one press:** the lure button (or its key) applies the best lure in your bags and shows its time left; it warns you when it runs out.
-- **Hear the bite:** while fishing, sound effects go up and music and ambience go down.
+- **See the bite:** when a fish bites, the floating button changes its icon and color and pulses, even if you are in another window. Game sound and sound effects must be on, however low the volume. It never loots for you.
+- **Hear the bite:** while fishing, sound effects go up and music, ambience and voices are silenced.
 - **Native look:** action buttons like the ones on your bars (key, time sweep, flash on catch), plus a **minimap button**.
 - **Three button styles:** ring, bar and minimal square, with the lure button built into each one (in Options or with `/ff style`).
 - **Zone and skill advisor** (`/ff zone`): whether you can fish where you are and which zones to try.

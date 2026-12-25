@@ -27,6 +27,7 @@ local palette = {
     missing = hex("ff6b62"),
     amber = hex("f2d43a"),
     orange = hex("ff8a3d"),
+    bite = hex("35d6ff"),
     primaryBg = hex("6b1d12"),
     primaryBorder = hex("b8914a"),
 }
