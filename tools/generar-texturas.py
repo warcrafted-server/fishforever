@@ -817,12 +817,6 @@ def render_preview(out_path: Path) -> None:
     bg.save(out_path, format="PNG")
 
 
-def gen_minimap_icon() -> Image.Image:
-    """El corcho del logotipo, solo y grande: el botón del minimapa mide 20 píxeles."""
-    with Image.open(ROOT / "docs" / "img" / "logo.png") as logo:
-        return logo.convert("RGBA").crop((85, 75, 305, 295)).resize((32, 32), Image.LANCZOS)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate FishForever custom TGA UI textures.")
     parser.add_argument("--preview", type=Path, help="Optional PNG path for a composite preview.")
@@ -852,9 +846,7 @@ def main() -> None:
     save_tga(gen_bar_fill(), "bar-fill.tga")
     save_tga(gen_scrim_bottom(), "scrim-bottom.tga")
 
-    save_tga(gen_minimap_icon(), "MinimapIcon.tga")
-
-    print(f"Generated 18 TGA textures in {MEDIA_DIR}")
+    print(f"Generated 17 TGA textures in {MEDIA_DIR}")
     if args.preview:
         render_preview(args.preview)
         print(f"Rendered preview to {args.preview}")

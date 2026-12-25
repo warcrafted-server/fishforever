@@ -19,7 +19,6 @@ Menor: compartir lo pescado.
 ### Cambiado
 
 - El clic izquierdo en el botón del minimapa abre la ventana de la sesión, que ahora tiene todo a mano con botones: zonas, compartir, opciones y reiniciar. Mostrar u ocultar el botón flotador pasa a Mayús + clic izquierdo.
-- Icono nuevo en el botón del minimapa, un corcho grande sobre agua oscura, que se distingue a ese tamaño.
 - En la ventana de la sesión, tu habilidad y la zona van en dos líneas; antes la frase se partía por cualquier sitio.
 
 ### Eliminado
