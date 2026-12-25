@@ -42,7 +42,9 @@ Coming soon: zone advisor and a community map of fishing pools. See the full roa
 4. To apply a lure, bind a key in **AddOns > FishForever > Apply lure** or click the small button on the corner of the floating button.
 5. Right-click the minimap button to get your weapon and shield back.
 
-Left-click the minimap button to show or hide the floating button; Shift + drag moves it.
+Left-click the minimap button to open the session window, with buttons to see the zones, share your catch and open the options. Shift + left-click shows or hides the floating button, and Shift + drag moves it.
+
+You never need a command; these are here in case you prefer them:
 
 | Command | What it does |
 |---|---|
@@ -57,11 +59,11 @@ Left-click the minimap button to show or hide the floating button; Shift + drag 
 | `/ff options` | Open the options panel (also Shift + right click on the minimap button) |
 | `/ff guide` | Show the address of the illustrated guide |
 | `/ff share` | Prepare the link to share what you caught |
-| `/ff stats` | Fishing session window (also Shift + left click on the minimap button) |
+| `/ff stats` | Fishing session window (also left click on the minimap button) |
 
 ## Privacy
 
-FishForever never connects to the internet and sends nothing: what you catch is only saved on your computer. If you want to help improve it, `/ff share` prepares a link; paste it in your browser to see on a map what is in it and decide whether to send it. It only carries **non-personal data**: what is caught, where, how much and at which skill, plus a random number so the same catch is not counted twice. Never your character, account, realm or any date.
+FishForever never connects to the internet and sends nothing: what you catch is only saved on your computer. If you want to help improve it, the "Share" button prepares a link; paste it in your browser to see on a map what is in it and decide whether to send it. It only carries **non-personal data**: what is caught, where, how much and at which skill, plus a random number so the same catch is not counted twice. Never your character, account, realm or any date.
 
 ## Credits and license
 

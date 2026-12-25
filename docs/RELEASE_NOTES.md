@@ -1,18 +1,24 @@
 ## 0.14.0 (2026-12-25)
 
 ### Added
-- Share what you catch and help FishForever know what bites in each zone. Click **Share** in the session window, or type **/ff share**: you get a link, paste it in your browser, see your fish on the map and decide whether to send them.
+- Share what you catch and help FishForever know what bites in each zone. Click the FishForever icon on the minimap, then **Share**: you get a link, paste it in your browser, see your fish on the map and decide whether to send them.
 - Only fish, spots, amounts and your Fishing skill are in the link. Nothing about your character, account or realm, and the addon never sends anything by itself.
 - What you caught with earlier versions counts too.
 - A short reminder while you rest, every five days at most and only with 50 fish or more. One click closes it, and you can turn it off in the options.
 
+### Changed
+- Everything is one click away: left-click the minimap icon to open your session, with buttons for zones, sharing, options and reset. Showing or hiding the floating button is now Shift + left-click.
+
 ## 0.14.0 (2026-12-25)
 
 ### Añadido
-- Comparte lo que pescas y ayuda a FishForever a saber qué pica en cada zona. Pulsa **Compartir** en la ventana de la sesión o escribe **/ff share**: te da un enlace, lo pegas en tu navegador, ves tus peces en el mapa y decides si los envías.
+- Comparte lo que pescas y ayuda a FishForever a saber qué pica en cada zona. Haz clic en el icono de FishForever del minimapa y pulsa **Compartir**: te da un enlace, lo pegas en tu navegador, ves tus peces en el mapa y decides si los envías.
 - En el enlace solo van peces, sitios, cantidades y tu habilidad de pesca. Nada de tu personaje, tu cuenta ni tu reino, y el addon nunca envía nada por su cuenta.
 - Lo que pescaste con versiones anteriores también cuenta.
 - Un aviso corto mientras descansas, cada cinco días como mucho y solo con 50 peces o más. Se cierra con un clic y se puede apagar en las opciones.
+
+### Cambiado
+- Todo a un clic: el clic izquierdo en el icono del minimapa abre tu sesión, con botones para las zonas, compartir, las opciones y reiniciar. Mostrar u ocultar el botón flotador pasa a Mayús + clic izquierdo.
 
 ## 0.13.0 (2026-12-25)
 

@@ -28,7 +28,8 @@ local MAX_ITEM_ROWS = 10
 local MORE_HEIGHT = 16
 local EMPTY_HEIGHT = 20
 local BOTTOM_GAP = 8
-local BUTTON_WIDTH = 110
+local BUTTON_WIDTH = 94
+local BUTTON_GAP = 8
 local BUTTON_HEIGHT = 22
 local CONFIRM_SECONDS = 3
 local FALLBACK_ICON = 136245
@@ -701,9 +702,17 @@ local function buildContent()
         end
     end)
 
+    local optionsButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+    optionsButton:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
+    optionsButton:SetPoint("RIGHT", resetButton, "LEFT", -BUTTON_GAP, 0)
+    optionsButton:SetText(L.STATS_OPTIONS)
+    optionsButton:SetScript("OnClick", function()
+        ns.UI.Options.Open()
+    end)
+
     local shareButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     shareButton:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
-    shareButton:SetPoint("BOTTOM", content, "BOTTOM", 0, 0)
+    shareButton:SetPoint("LEFT", zonesButton, "RIGHT", BUTTON_GAP, 0)
     shareButton:SetText(L.SHARE_YES)
     shareButton:SetScript("OnClick", function()
         ns.UI.ShareWindow:Link()

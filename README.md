@@ -42,7 +42,9 @@ Próximamente: asesor de zona y mapa colaborativo de bancos. La hoja de ruta com
 4. Para poner el cebo, asigna una tecla en **Accesorios > FishForever > Poner cebo** o haz clic en el botón pequeño de la esquina del botón flotador.
 5. Clic derecho en el botón del minimapa para volver a tu arma y escudo.
 
-El clic izquierdo en el botón del minimapa muestra u oculta el botón flotador; con Mayús + arrastrar lo mueves.
+El clic izquierdo en el botón del minimapa abre la ventana de la sesión, con botones para ver las zonas, compartir lo pescado y abrir las opciones. Con Mayús + clic izquierdo se muestra u oculta el botón flotador, y con Mayús + arrastrar lo mueves.
+
+No hace falta ningún comando; estos son por si los prefieres:
 
 | Comando | Qué hace |
 |---|---|
@@ -57,11 +59,11 @@ El clic izquierdo en el botón del minimapa muestra u oculta el botón flotador;
 | `/ff options` | Abre el panel de opciones (también Mayús + clic derecho en el minimapa) |
 | `/ff guide` | Muestra la dirección de la guía con imágenes |
 | `/ff share` | Prepara el enlace para compartir lo que has pescado |
-| `/ff stats` | Ventana de la sesión de pesca (también Mayús + clic izquierdo en el minimapa) |
+| `/ff stats` | Ventana de la sesión de pesca (también clic izquierdo en el minimapa) |
 
 ## Privacidad
 
-FishForever no se conecta a internet y no envía nada: lo que pescas se guarda solo en tu equipo. Si quieres ayudar a mejorarlo, `/ff share` prepara un enlace; al pegarlo en tu navegador ves en un mapa lo que lleva y decides si lo envías. Solo lleva **datos no personales**: qué se pesca, dónde, cuánto y con qué habilidad, y un número al azar para no contar dos veces lo mismo. Nunca tu personaje, tu cuenta, tu reino ni fechas.
+FishForever no se conecta a internet y no envía nada: lo que pescas se guarda solo en tu equipo. Si quieres ayudar a mejorarlo, el botón «Compartir» prepara un enlace; al pegarlo en tu navegador ves en un mapa lo que lleva y decides si lo envías. Solo lleva **datos no personales**: qué se pesca, dónde, cuánto y con qué habilidad, y un número al azar para no contar dos veces lo mismo. Nunca tu personaje, tu cuenta, tu reino ni fechas.
 
 ## Créditos y licencia
 

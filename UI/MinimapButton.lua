@@ -160,11 +160,9 @@ local function createButton()
         elseif mouseButton == "RightButton" then
             ns.modules.FishingMode:Toggle()
         elseif shift then
-            if ns.UI and ns.UI.StatsWindow then
-                ns.UI.StatsWindow:Toggle()
-            end
-        else
             ns.modules.BobberButton:SetShown(not ns.db.settings.button.shown)
+        elseif ns.UI and ns.UI.StatsWindow then
+            ns.UI.StatsWindow:Toggle()
         end
     end)
     b:SetScript("OnDragStart", function(self)

@@ -23,7 +23,7 @@
 
 **Help it grow:** click **Share** in the session window, see your fish on a map and send them if you like. Only fish, spots and your Fishing skill, never your character or account.
 
-Everything else is in **/ff options**. For fishing zones at your skill, **/ff zone**. The bite alert needs the game sound on, however low.
+No commands needed: click the FishForever icon on the minimap for your catch, the fishing zones at your skill, sharing and options. The bite alert needs the game sound on, however low.
 
 **[Illustrated guide](https://campfire.techmarc.es/fishforever)** · [Report a problem](https://github.com/warcrafted-server/fishforever/issues) · Free for non-commercial use ([WNCL-1.0](https://github.com/warcrafted-server/fishforever/blob/main/LICENSE))
 
@@ -54,6 +54,6 @@ Everything else is in **/ff options**. For fishing zones at your skill, **/ff zo
 
 **Ayuda a mejorarlo:** pulsa **Compartir** en la ventana de la sesión, mira tus peces en un mapa y envíalos si quieres. Solo peces, sitios y tu habilidad de pesca, nunca tu personaje ni tu cuenta.
 
-Lo demás está en **/ff options**. Para saber dónde pescar con tu nivel, **/ff zone**. El aviso de picada necesita el sonido del juego activado, aunque esté muy bajo.
+Sin comandos: haz clic en el icono de FishForever del minimapa y tienes tu pesca, las zonas para tu nivel, compartir y las opciones. El aviso de picada necesita el sonido del juego activado, aunque esté muy bajo.
 
 **[Guía con imágenes](https://campfire.techmarc.es/fishforever)** · [Avisar de un problema](https://github.com/warcrafted-server/fishforever/issues) · Gratis para uso no comercial ([WNCL-1.0](https://github.com/warcrafted-server/fishforever/blob/main/LICENSE))

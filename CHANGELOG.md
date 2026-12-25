@@ -11,10 +11,14 @@ Menor: compartir lo pescado.
 
 ### Añadido
 
-- Compartir lo que has pescado, con el botón «Compartir» de la ventana de la sesión, desde las opciones o con `/ff share`: prepara un enlace que pegas en tu navegador, ves en el mapa dónde has pescado y qué ha salido, y decides si lo envías. Solo van peces, sitios, cantidades y tu habilidad de pesca; nada del personaje, la cuenta ni el reino. Lo pescado con versiones anteriores también cuenta.
+- Compartir lo que has pescado, con el botón «Compartir» de la ventana de la sesión o desde las opciones (`/ff share` hace lo mismo): prepara un enlace que pegas en tu navegador, ves en el mapa dónde has pescado y qué ha salido, y decides si lo envías. Solo van peces, sitios, cantidades y tu habilidad de pesca; nada del personaje, la cuenta ni el reino. Lo pescado con versiones anteriores también cuenta.
 - Un aviso para compartir, mientras descansas, cada cinco días como mucho y solo si hay al menos 50 peces. Se cierra con un clic y se puede apagar.
 - Se apuntan qué sale en cada sitio y los lanzamientos, capturas y escapes de cada zona según tu habilidad y el cebo.
 - `tests/test_share.py`.
+
+### Cambiado
+
+- El clic izquierdo en el botón del minimapa abre la ventana de la sesión, que ahora tiene todo a mano con botones: zonas, compartir, opciones y reiniciar. Mostrar u ocultar el botón flotador pasa a Mayús + clic izquierdo.
 
 ### Eliminado
 
