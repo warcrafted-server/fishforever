@@ -263,7 +263,7 @@ function Skin.CardBackdrop(frame, profession)
     local name = Skin.CardAtlas(profession)
     if not name then return false end
     local ok, info = pcall(C_Texture.GetAtlasInfo, name)
-    if not (ok and type(info) == "table" and info.leftTexCoord and (info.width or 0) > 0 and (info.height or 0) > 0) then
+    if not (ok and type(info) == "table" and (info.width or 0) > 0 and (info.height or 0) > 0) then
         return false
     end
     local layers = frame.fishForeverCard
@@ -276,11 +276,11 @@ function Skin.CardBackdrop(frame, profession)
     local width = math.max(1, (frame:GetWidth() or 0) - 2 * BACKDROP_SIDE)
     local full = width * info.height / info.width
     local height = math.max(1, math.min(full, (frame:GetHeight() or 0) - BACKDROP_TOP - BACKDROP_BOTTOM))
-    local top = info.bottomTexCoord - (info.bottomTexCoord - info.topTexCoord) * height / full
     for index = 1, #layers do
         local layer = layers[index]
         layer:SetAtlas(name)
-        layer:SetTexCoord(info.leftTexCoord, info.rightTexCoord, top, info.bottomTexCoord)
+        -- Con SetAtlas, este cliente cuenta las coordenadas dentro del dibujo, no del archivo.
+        layer:SetTexCoord(0, 1, 1 - height / full, 1)
         layer:ClearAllPoints()
         layer:SetPoint("BOTTOM", frame, "BOTTOM", 0, BACKDROP_BOTTOM)
         layer:SetSize(width, height)
