@@ -8,6 +8,7 @@
 
 ### Changed
 - Everything is one click away: left-click the minimap icon to open your session, with buttons for zones, sharing, options and reset. Showing or hiding the floating button is now Shift + left-click.
+- A new minimap icon, a bobber that is easy to spot.
 
 ## 0.14.0 (2026-12-25)
 
@@ -19,6 +20,7 @@
 
 ### Cambiado
 - Todo a un clic: el clic izquierdo en el icono del minimapa abre tu sesión, con botones para las zonas, compartir, las opciones y reiniciar. Mostrar u ocultar el botón flotador pasa a Mayús + clic izquierdo.
+- Icono nuevo en el minimapa: un corcho que se distingue a la primera.
 
 ## 0.13.0 (2026-12-25)
 
