@@ -19,6 +19,7 @@ Menor: compartir lo pescado.
 
 ### Cambiado
 
+- En la lista de addons del juego, todos los de Campfire Addons salen juntos, y al pasar el ratón por encima se ve la dirección de la web.
 - Icono nuevo en el minimapa, un anzuelo con su gusano que se distingue mejor.
 - El clic izquierdo en el botón del minimapa abre la ventana de la sesión, que ahora tiene todo a mano con botones: zonas, compartir, opciones y reiniciar. Mostrar u ocultar el botón flotador pasa a Mayús + clic izquierdo.
 - En la ventana de la sesión, tu habilidad y la zona van en dos líneas; antes la frase se partía por cualquier sitio.
