@@ -11,7 +11,7 @@ Menor: compartir lo pescado.
 
 ### Añadido
 
-- Compartir lo que has pescado, con el botón «Compartir» de la ventana de la sesión o desde las opciones (`/ff share` hace lo mismo): prepara un enlace que pegas en tu navegador, ves en el mapa dónde has pescado y qué ha salido, y decides si lo envías. Solo van peces, sitios, cantidades y tu habilidad de pesca; nada del personaje, la cuenta ni el reino. Lo pescado con versiones anteriores también cuenta.
+- Compartir lo que has pescado, con el botón «Compartir» de la ventana de la sesión o desde las opciones (`/ff share` hace lo mismo): prepara un enlace que pegas en tu navegador, ves en el mapa dónde has pescado y qué ha salido, y decides si lo envías. Solo van peces, sitios, cantidades y tu habilidad de pesca; el nombre del personaje solo se envía si eliges salir en el ranking de la web, y de la cuenta y el reino no va nada. Lo pescado con versiones anteriores también cuenta.
 - Un aviso para compartir, mientras descansas, cada cinco días como mucho y solo si hay al menos 50 peces. Se cierra con un clic y se puede apagar.
 - Se apunta si salió de agua libre o de un banco de peces. El juego no lo dice, así que se deduce: tres peces de banco seguidos en el mismo sitio.
 - Se apuntan qué sale en cada sitio y los lanzamientos, capturas y escapes de cada zona según tu habilidad y el cebo.

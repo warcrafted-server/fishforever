@@ -30,7 +30,7 @@ Aspecto nativo del cliente moderno de WoW Forever, con plantillas y atlas compro
 
 ### Datos y privacidad
 
-- Solo datos no personales: coordenadas de bancos, qué se pesca y dónde, conteos. Nunca el nombre del personaje ni historial individual.
+- Solo datos no personales: coordenadas de bancos, qué se pesca y dónde, conteos. El nombre del personaje, solo si el jugador elige salir en el ranking. Nunca un historial individual.
 - Compartición solo a mano y por la web: `Modules/Share.lua` prepara un enlace con lo que falta por compartir, por tandas numeradas, y el jugador lo ve en <https://campfire.techmarc.es> antes de enviarlo. El formato está al principio de `Share:Build`.
 - **Recordatorio** (Compartir / Ahora no / No volver a avisar): cada 5 días como mucho, con 50 peces o más, descansando; nunca en combate, en mazmorras ni pescando.
 
@@ -61,7 +61,7 @@ Desde la 0.1.0 incluyen `schemaVersion`, la estructura de hallazgos y lo ya comp
 
 ### Data and privacy
 
-- Non-personal data only: pool coordinates, what is caught where, counts. Never character names or individual history.
+- Non-personal data only: pool coordinates, what is caught where, counts. The character's name, only if the player chooses to be on the ranking. Never individual history.
 - Sharing is manual and goes through the web: `Modules/Share.lua` prepares a link with what is still to be shared, in numbered batches, and the player sees it at <https://campfire.techmarc.es> before sending it. The format is described at the top of `Share:Build`.
 - **Reminder** (Share / Not now / Don't remind me again): every 5 days at most, with 50 fish or more, while resting; never in combat, in dungeons or while fishing.
 

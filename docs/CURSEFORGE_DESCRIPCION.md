@@ -21,7 +21,7 @@
 2. Right-click the FishForever icon on the minimap.
 3. Face the water and press your key.
 
-**Help it grow:** click **Share** in the session window, see your fish on a map and send them if you like. Only fish, spots and your Fishing skill, never your character or account.
+**Help it grow:** click **Share** in the session window, see your fish on a map and send them if you like. Only fish, spots and your Fishing skill, and your character's name if you want to be on the ranking.
 
 No commands needed: click the FishForever icon on the minimap for your catch, the fishing zones at your skill, sharing and options. The bite alert needs the game sound on, however low.
 
@@ -52,7 +52,7 @@ No commands needed: click the FishForever icon on the minimap for your catch, th
 2. Clic derecho en el icono de FishForever del minimapa.
 3. Ponte delante del agua y pulsa tu tecla.
 
-**Ayuda a mejorarlo:** pulsa **Compartir** en la ventana de la sesión, mira tus peces en un mapa y envíalos si quieres. Solo peces, sitios y tu habilidad de pesca, nunca tu personaje ni tu cuenta.
+**Ayuda a mejorarlo:** pulsa **Compartir** en la ventana de la sesión, mira tus peces en un mapa y envíalos si quieres. Solo peces, sitios y tu habilidad de pesca, y el nombre de tu personaje si quieres salir en el ranking.
 
 Sin comandos: haz clic en el icono de FishForever del minimapa y tienes tu pesca, las zonas para tu nivel, compartir y las opciones. El aviso de picada necesita el sonido del juego activado, aunque esté muy bajo.
 

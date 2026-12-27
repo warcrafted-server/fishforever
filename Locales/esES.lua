@@ -194,7 +194,7 @@ local translations = {
     STATS_ZONES = "Zonas",
     STATS_OPTIONS = "Opciones",
     SLASH_HELP_SHARE = "Prepara el enlace para compartir lo que has pescado.",
-    SHARE_ASK = "Tienes |cffffd100%d|r peces apuntados. Compártelos y FishForever sabrá mejor qué pica en cada zona.\n\n|cff9d9d9dSolo van peces, sitios y tu habilidad de pesca. Nada de tu personaje ni de tu cuenta.|r",
+    SHARE_ASK = "Tienes |cffffd100%d|r peces apuntados. Compártelos y FishForever sabrá mejor qué pica en cada zona.\n\n|cff9d9d9dSolo van peces, sitios y tu habilidad de pesca, y tu nombre si quieres salir en el ranking.|r",
     SHARE_COPY = "1. Pulsa |cffffd100Ctrl+C|r para copiar el enlace.\n2. Pégalo en tu navegador: verás los %d peces en el mapa antes de enviarlos.",
     SHARE_AGAIN = "No hay nada nuevo. Este es el último enlace que copiaste, por si no llegaste a enviarlo.",
     SHARE_EMPTY = "Todavía no hay nada que compartir. Sigue pescando: se apunta solo.",
@@ -208,7 +208,7 @@ local translations = {
     OPT_SEC_SHARE = "Compartir",
     OPT_SHARE = "Lo que has pescado",
     OPT_SHARE_BUTTON = "Compartir…",
-    OPT_SHARE_TIP = "Prepara un enlace con lo que has pescado y dónde. Al pegarlo en tu navegador lo ves en el mapa y decides si lo envías. No lleva nada de tu personaje ni de tu cuenta.",
+    OPT_SHARE_TIP = "Prepara un enlace con lo que has pescado y dónde. Al pegarlo en tu navegador lo ves en el mapa y decides si lo envías. El nombre de tu personaje solo se envía si eliges salir en el ranking.",
     OPT_SHARE_NOTICE = "Recordármelo",
     OPT_SHARE_NOTICE_TIP = "Un aviso cada cinco días como mucho, mientras descansas, si hay bastantes peces que compartir.",
 }

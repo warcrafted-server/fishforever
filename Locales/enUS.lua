@@ -187,7 +187,7 @@ local L = {
     STATS_ZONES = "Zones",
     STATS_OPTIONS = "Options",
     SLASH_HELP_SHARE = "Prepare the link to share what you have caught.",
-    SHARE_ASK = "You have |cffffd100%d|r fish on record. Share them and FishForever will know better what bites in each zone.\n\n|cff9d9d9dOnly fish, spots and your fishing skill. Nothing about your character or account.|r",
+    SHARE_ASK = "You have |cffffd100%d|r fish on record. Share them and FishForever will know better what bites in each zone.\n\n|cff9d9d9dOnly fish, spots and your fishing skill, and your name if you want to be on the ranking.|r",
     SHARE_COPY = "1. Press |cffffd100Ctrl+C|r to copy the link.\n2. Paste it in your browser: you will see the %d fish on the map before sending them.",
     SHARE_AGAIN = "Nothing new. This is the last link you copied, in case you did not send it.",
     SHARE_EMPTY = "Nothing to share yet. Keep fishing: it is noted on its own.",
@@ -201,7 +201,7 @@ local L = {
     OPT_SEC_SHARE = "Share",
     OPT_SHARE = "What you caught",
     OPT_SHARE_BUTTON = "Share…",
-    OPT_SHARE_TIP = "Prepares a link with what you caught and where. Paste it in your browser to see it on the map and decide whether to send it. Nothing about your character or account is in it.",
+    OPT_SHARE_TIP = "Prepares a link with what you caught and where. Paste it in your browser to see it on the map and decide whether to send it. Your character's name is only sent if you choose to be on the ranking.",
     OPT_SHARE_NOTICE = "Remind me",
     OPT_SHARE_NOTICE_TIP = "One reminder every five days at most, while you rest, if there are enough fish to share.",
 }

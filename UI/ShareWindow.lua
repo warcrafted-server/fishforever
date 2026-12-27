@@ -38,6 +38,17 @@ function ShareWindow:Due()
         and not fishing and not ns.modules.FishingMode:IsActive()
 end
 
+-- The name goes after the data, on its own: the page drops it unless the player wants to be on the ranking.
+local function signed(code)
+    local name = UnitName and UnitName("player")
+    if type(name) ~= "string" or issecretvalue and issecretvalue(name) then
+        return code
+    end
+    return code .. "!" .. (name:gsub(".", function(c)
+        return ("%02x"):format(c:byte())
+    end))
+end
+
 local function build()
     frame = CreateFrame("Frame", "FishForeverShare", UIParent, "ButtonFrameTemplate")
     frame:SetSize(420, 200)
@@ -152,7 +163,7 @@ function ShareWindow:Link()
     local code, fish, batch = Share:Build()
     self.code, self.batch = code, batch
     local text = code or (ns.db.share.last ~= "" and ns.db.share.last or nil)
-    show(text and URL .. "#" .. text, false)
+    show(text and URL .. "#" .. signed(text), false)
     if not text then
         frame.text:SetText(L.SHARE_EMPTY)
         return

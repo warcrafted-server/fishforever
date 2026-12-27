@@ -2,7 +2,7 @@
 
 ### Added
 - Share what you catch and help FishForever know what bites in each zone. Click the FishForever icon on the minimap, then **Share**: you get a link, paste it in your browser, see your fish on the map and decide whether to send them.
-- Only fish, spots, amounts and your Fishing skill are in the link. Nothing about your character, account or realm, and the addon never sends anything by itself.
+- Only fish, spots, amounts and your Fishing skill are in the link. Your character's name is only sent if you choose to be on the ranking of the web page. Nothing about your account or realm, and the addon never sends anything by itself.
 - What you caught with earlier versions counts too.
 - A short reminder while you rest, every five days at most and only with 50 fish or more. One click closes it, and you can turn it off in the options.
 
@@ -14,7 +14,7 @@
 
 ### Añadido
 - Comparte lo que pescas y ayuda a FishForever a saber qué pica en cada zona. Haz clic en el icono de FishForever del minimapa y pulsa **Compartir**: te da un enlace, lo pegas en tu navegador, ves tus peces en el mapa y decides si los envías.
-- En el enlace solo van peces, sitios, cantidades y tu habilidad de pesca. Nada de tu personaje, tu cuenta ni tu reino, y el addon nunca envía nada por su cuenta.
+- En el enlace solo van peces, sitios, cantidades y tu habilidad de pesca. El nombre de tu personaje solo se envía si eliges salir en el ranking de la web. Nada de tu cuenta ni tu reino, y el addon nunca envía nada por su cuenta.
 - Lo que pescaste con versiones anteriores también cuenta.
 - Un aviso corto mientras descansas, cada cinco días como mucho y solo con 50 peces o más. Se cierra con un clic y se puede apagar en las opciones.
 

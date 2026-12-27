@@ -38,6 +38,7 @@ lua.execute(r"""
     GetLootSourceInfo=function() return GUID end
     GetBuildInfo=function() return "1.60.1","70009" end C_AddOns={GetAddOnMetadata=function() return VERSION end,IsAddOnLoaded=function() return false end} VERSION="0.14.0"
     C_Timer={After=function(_,f) f() end} Enum={CompressionMethod={Deflate=0}} C_EncodingUtil={}
+    UnitName=function() return "Th\195\182rn" end NAME="!5468c3b6726e"
     IsResting=function() return REST end InCombatLockdown=function() return FIGHT end IsInInstance=function() return false end
     IsControlKeyDown=function() return true end IsMetaKeyDown=function() return false end
     function event(name,...) DISPATCH.scripts.OnEvent(DISPATCH,name,...) end
@@ -84,7 +85,7 @@ lua.execute("""
     GUID="GameObject-0-57758-0-2423732-180662-6075C9A82E" fish(21071,1)
     AT={} fish(6291,1) AT={0.5,0.5}
     event("UI_INFO_MESSAGE",1,"escapó")
-    W:Link() CODE=W.code assert(W.frame.box.text==W.frame.link and W.frame.link=="https://campfire.techmarc.es/#"..CODE)
+    W:Link() CODE=W.code assert(W.frame.box.text==W.frame.link and W.frame.link=="https://campfire.techmarc.es/#"..CODE..NAME)
     assert(W.frame.text.text:find("46",1,true) and not W.frame.never.shown)
     -- Lo que se pesca con el enlace ya hecho queda para el siguiente.
     fish(21071,1) W:Copied() assert(S:Count()==1 and W.frame.yes.shown and W.frame.yes.text=="Siguiente")
