@@ -6,6 +6,7 @@
 ## Notes-esES: Addon de pesca para WoW Forever: botón flotador de un toque, caja de aparejos con temporizador de cebos, estadísticas y mapa colaborativo de bancos de peces.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
 ## Notes-esMX: Addon de pesca para WoW Forever: botón flotador de un toque, caja de aparejos con temporizador de cebos, estadísticas y mapa colaborativo de bancos de peces.|n|n|cffffd100Visita nuestra web:|r campfire.techmarc.es
 ## Category: Campfire Addons
+## IconTexture: Interface\AddOns\FishForever\Media\MinimapIcon
 ## Author: WarCrafted
 ## Version: @project-version@
 ## X-License: WNCL-1.0

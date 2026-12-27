@@ -28,6 +28,10 @@ Menor: compartir lo pescado.
 
 - `UI/Consent.lua`, un aviso de privacidad que nunca llegó a cargarse.
 
+### Corregido
+
+- El addon enseña su icono en la lista de addons del juego, en vez de un interrogante.
+
 ## [0.13.0] - 2026-12-25
 
 Menor: ventanas con el aspecto del juego y ayuda.
