@@ -1,6 +1,6 @@
 local ADDON, NS = ...
 
--- Acerca del addon: versión, dirección de su guía en la web (un addon no puede abrir el navegador, así que se copia) y lo que viene.
+-- Acerca del addon: versión, direcciones de su guía y de las sugerencias (un addon no puede abrir el navegador, así que se copian) y lo que viene.
 -- El mismo archivo vale para todos los addons. Cada uno pone lo suyo en NS.Coming = { es = { ... }, en = { ... } }: líneas de
 -- cuatro palabras como mucho, sin fechas ni números.
 local URL = "https://campfire.techmarc.es/"
@@ -10,6 +10,29 @@ local function spanish()
     return locale:sub(1, 2) == "es"
 end
 local frame
+
+-- Una dirección lista para copiar.
+local function linkBox()
+    local box = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+    box:SetHeight(22)
+    box:SetAutoFocus(false)
+    box:SetScript("OnEscapePressed", function() frame:Hide() end)
+    box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(self.link) self:HighlightText() end end)
+    box:SetScript("OnMouseUp", function(self) self:SetFocus() self:HighlightText() end)
+    box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+    box:SetScript("OnKeyDown", function(_, key)
+        if key == "C" and (IsControlKeyDown() or IsMetaKeyDown()) then
+            frame.hint:SetText(spanish() and "Copiado. Pégalo en tu navegador." or "Copied. Paste it in your browser.")
+        end
+    end)
+    return box
+end
+
+local function setLink(box, link)
+    box.link = link
+    box:SetText(link)
+    box:SetCursorPosition(0)
+end
 
 local function build()
     frame = CreateFrame("Frame", nil, UIParent, "ButtonFrameTemplate")
@@ -35,26 +58,20 @@ local function build()
     frame.text:SetPoint("TOPLEFT", 22, -128)
     frame.text:SetPoint("TOPRIGHT", -22, -128)
     frame.text:SetSpacing(2)
+    frame.box = linkBox()
+    frame.box:SetPoint("TOPLEFT", frame.text, "BOTTOMLEFT", 10, -6)
+    frame.box:SetPoint("TOPRIGHT", frame.text, "BOTTOMRIGHT", -4, -6)
     frame.comingTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    frame.comingTitle:SetPoint("TOP", frame.text, "BOTTOM", 0, -16)
+    frame.comingTitle:SetPoint("TOP", frame.text, "BOTTOM", 0, -44)
     frame.coming = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.coming:SetPoint("TOP", frame.comingTitle, "BOTTOM", 0, -8)
     frame.coming:SetSpacing(5)
 
-    local box = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
-    box:SetPoint("BOTTOMLEFT", 32, 42)
-    box:SetPoint("BOTTOMRIGHT", -26, 42)
-    box:SetHeight(22)
-    box:SetAutoFocus(false)
-    box:SetScript("OnEscapePressed", function() frame:Hide() end)
-    box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(frame.link) self:HighlightText() end end)
-    box:SetScript("OnMouseUp", function(self) self:SetFocus() self:HighlightText() end)
-    box:SetScript("OnKeyDown", function(_, key)
-        if key == "C" and (IsControlKeyDown() or IsMetaKeyDown()) then
-            frame.hint:SetText(spanish() and "Copiado. Pégalo en tu navegador." or "Copied. Paste it in your browser.")
-        end
-    end)
-    frame.box = box
+    frame.ideas = linkBox()
+    frame.ideas:SetPoint("BOTTOMLEFT", 32, 42)
+    frame.ideas:SetPoint("BOTTOMRIGHT", -26, 42)
+    frame.ask = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    frame.ask:SetPoint("BOTTOM", 0, 70)
 
     frame.hint = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.hint:SetPoint("BOTTOM", 0, 20)
@@ -72,14 +89,15 @@ function NS.OpenWeb(name, page)
     local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")
     if frame.SetTitle then frame:SetTitle(version and name .. " " .. version or name) end
     local coming = NS.Coming and NS.Coming[es and "es" or "en"] or {}
-    frame:SetSize(400, 236 + (#coming > 0 and 48 + 18 * #coming or 0))
+    frame:SetSize(400, 290 + (#coming > 0 and 48 + 18 * #coming or 0))
     frame.comingTitle:SetText(#coming > 0 and (es and "Lo que viene" or "What's coming") or "")
     frame.coming:SetText(table.concat(coming, "\n"))
     frame.text:SetText(string.format(es and "La guía con imágenes de %s, y todos nuestros addons." or "The illustrated guide to %s, and all our addons.", name))
+    frame.ask:SetText(es and "¿Echas algo en falta? Pídelo aquí:" or "Missing something? Ask for it here:")
     frame.hint:SetText(es and "Pulsa Ctrl+C para copiar la dirección." or "Press Ctrl+C to copy the address.")
     frame:Show()
-    frame.box:SetText(frame.link)
-    frame.box:SetCursorPosition(0)
+    setLink(frame.ideas, URL .. "ideas/" .. page)
+    setLink(frame.box, frame.link)
     frame.box:SetFocus()
     frame.box:HighlightText()
     return frame
