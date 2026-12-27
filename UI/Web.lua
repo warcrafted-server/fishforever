@@ -1,14 +1,18 @@
 local ADDON, NS = ...
 
--- Ventana con la dirección de la guía del addon en la web: un addon no puede abrir el navegador, así que se copia.
--- El mismo archivo vale para todos los addons; solo cambia lo que se le pasa.
+-- Acerca del addon: versión, dirección de su guía en la web (un addon no puede abrir el navegador, así que se copia) y lo que viene.
+-- El mismo archivo vale para todos los addons. Cada uno pone lo suyo en NS.Coming = { es = { ... }, en = { ... } }: líneas de
+-- cuatro palabras como mucho, sin fechas ni números.
 local URL = "https://campfire.techmarc.es/"
-local es = GetLocale() == "esES" or GetLocale() == "esMX"
+-- El idioma elegido en el addon, si lo tiene; si no, el del juego.
+local function spanish()
+    local locale = type(NS.locale) == "string" and NS.locale or GetLocale and GetLocale() or "enUS"
+    return locale:sub(1, 2) == "es"
+end
 local frame
 
 local function build()
     frame = CreateFrame("Frame", nil, UIParent, "ButtonFrameTemplate")
-    frame:SetSize(400, 236)
     frame:SetPoint("CENTER", 0, 120)
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
@@ -31,6 +35,11 @@ local function build()
     frame.text:SetPoint("TOPLEFT", 22, -128)
     frame.text:SetPoint("TOPRIGHT", -22, -128)
     frame.text:SetSpacing(2)
+    frame.comingTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    frame.comingTitle:SetPoint("TOP", frame.text, "BOTTOM", 0, -16)
+    frame.coming = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    frame.coming:SetPoint("TOP", frame.comingTitle, "BOTTOM", 0, -8)
+    frame.coming:SetSpacing(5)
 
     local box = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
     box:SetPoint("BOTTOMLEFT", 32, 42)
@@ -42,7 +51,7 @@ local function build()
     box:SetScript("OnMouseUp", function(self) self:SetFocus() self:HighlightText() end)
     box:SetScript("OnKeyDown", function(_, key)
         if key == "C" and (IsControlKeyDown() or IsMetaKeyDown()) then
-            frame.hint:SetText(es and "Copiado. Pégalo en tu navegador." or "Copied. Paste it in your browser.")
+            frame.hint:SetText(spanish() and "Copiado. Pégalo en tu navegador." or "Copied. Paste it in your browser.")
         end
     end)
     frame.box = box
@@ -58,8 +67,14 @@ end
 -- name: el del addon; page: su página en la web.
 function NS.OpenWeb(name, page)
     if not frame then build() end
+    local es = spanish()
     frame.link = URL .. page
-    if frame.SetTitle then frame:SetTitle(name) end
+    local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")
+    if frame.SetTitle then frame:SetTitle(version and name .. " " .. version or name) end
+    local coming = NS.Coming and NS.Coming[es and "es" or "en"] or {}
+    frame:SetSize(400, 236 + (#coming > 0 and 48 + 18 * #coming or 0))
+    frame.comingTitle:SetText(#coming > 0 and (es and "Lo que viene" or "What's coming") or "")
+    frame.coming:SetText(table.concat(coming, "\n"))
     frame.text:SetText(string.format(es and "La guía con imágenes de %s, y todos nuestros addons." or "The illustrated guide to %s, and all our addons.", name))
     frame.hint:SetText(es and "Pulsa Ctrl+C para copiar la dirección." or "Press Ctrl+C to copy the address.")
     frame:Show()

@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- «Lo que viene»: lo primero de las opciones abre una ventana con la versión que tienes, la guía de la web y una lista corta de lo que estamos preparando.
+
 ## [0.14.0] - 2026-12-25
 
 Menor: compartir lo pescado.

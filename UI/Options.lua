@@ -111,6 +111,8 @@ local function onMinimapHide(value)
     end
 end
 
+ns.Coming = { es = { "Bancos en el mapa", "Peces por zona" }, en = { "Pools on the map", "Fish by zone" } }
+
 local function openGuide()
     ns.OpenWeb(L.ADDON_NAME, "fishforever")
 end
@@ -122,7 +124,6 @@ local function registerPanel()
     end
     local settings = ns.db.settings
 
-    addHeader(layout, "OPT_SEC_HELP")
     if type(CreateSettingsButtonInitializer) == "function" then
         layout:AddInitializer(CreateSettingsButtonInitializer(L.OPT_GUIDE, L.OPT_GUIDE_BUTTON, openGuide, L.OPT_GUIDE_TIP, true))
     end
