@@ -63,7 +63,7 @@ No hace falta ningún comando; estos son por si los prefieres:
 
 ## Privacidad
 
-FishForever no se conecta a internet y no envía nada: lo que pescas se guarda solo en tu equipo. Si quieres ayudar a mejorarlo, el botón «Compartir» prepara un enlace; al pegarlo en tu navegador ves en un mapa lo que lleva y decides si lo envías. Solo lleva **datos no personales**: qué se pesca, dónde, cuánto y con qué habilidad, y un número al azar para no contar dos veces lo mismo. El nombre de tu personaje solo se envía si eliges salir en el ranking de la web. Nunca tu cuenta, tu reino ni fechas.
+FishForever no se conecta a internet: lo que pescas se guarda solo en tu equipo. Lo único que dice a otros jugadores, los de tu hermandad y tu grupo, es su número de versión, para que todos sepan cuándo hay una más nueva; se apaga en las opciones. Si quieres ayudar a mejorarlo, el botón «Compartir» prepara un enlace; al pegarlo en tu navegador ves en un mapa lo que lleva y decides si lo envías. Solo lleva **datos no personales**: qué se pesca, dónde, cuánto y con qué habilidad, y un número al azar para no contar dos veces lo mismo. El nombre de tu personaje solo se envía si eliges salir en el ranking de la web. Nunca tu cuenta, tu reino ni fechas.
 
 ## Créditos y licencia
 

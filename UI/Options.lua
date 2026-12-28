@@ -207,6 +207,12 @@ local function registerPanel()
         addCheckbox(newCategory, "FishForever_MinimapHide", "hide", settings.minimap, false, "OPT_MINIMAP_HIDE", "OPT_MINIMAP_HIDE_TIP", onMinimapHide)
     end
 
+    if ns.Updates and type(Settings.RegisterProxySetting) == "function" then
+        local label, tip = ns.Updates.Option()
+        Settings.CreateCheckbox(newCategory, Settings.RegisterProxySetting(newCategory, "FishForever_Updates", "boolean", label, true,
+            ns.Updates.IsEnabled, ns.Updates.SetEnabled), tip)
+    end
+
     Settings.RegisterAddOnCategory(newCategory)
     category = newCategory
 end

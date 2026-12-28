@@ -63,7 +63,7 @@ You never need a command; these are here in case you prefer them:
 
 ## Privacy
 
-FishForever never connects to the internet and sends nothing: what you catch is only saved on your computer. If you want to help improve it, the "Share" button prepares a link; paste it in your browser to see on a map what is in it and decide whether to send it. It only carries **non-personal data**: what is caught, where, how much and at which skill, plus a random number so the same catch is not counted twice. Your character's name is only sent if you choose to be on the web page's ranking. Never your account, realm or any date.
+FishForever never connects to the internet: what you catch is only saved on your computer. The only thing it tells other players, in your guild and your group, is its own version number, so everyone learns when there is a newer one; you can turn that off in the options. If you want to help improve it, the "Share" button prepares a link; paste it in your browser to see on a map what is in it and decide whether to send it. It only carries **non-personal data**: what is caught, where, how much and at which skill, plus a random number so the same catch is not counted twice. Your character's name is only sent if you choose to be on the web page's ranking. Never your account, realm or any date.
 
 ## Credits and license
 

@@ -11,6 +11,7 @@ globals = {
 }
 
 read_globals = {
+    "C_ChatInfo", "GetNumGroupMembers", "IsInGroup", "IsInGuild", "IsInInstance", "IsInRaid", -- Updates.lua
     "CreateSettingsListSectionHeaderInitializer",
     "MinimalSliderWithSteppersMixin",
     "Settings",
