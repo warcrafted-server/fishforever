@@ -5,12 +5,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
-### Añadido
-
-- «Lo que viene»: lo primero de las opciones abre una ventana con la versión que tienes, la guía de la web y una lista corta de lo que estamos preparando.
-- En la ventana de la guía, segunda dirección para copiar: la de las sugerencias de la web, con el addon ya elegido.
-
-## [0.14.0] - 2026-12-25
+## [0.14.0] - 2026-12-28
 
 Menor: compartir lo pescado.
 
@@ -20,6 +15,8 @@ Menor: compartir lo pescado.
 - Un aviso para compartir, mientras descansas, cada cinco días como mucho y solo si hay al menos 50 peces. Se cierra con un clic y se puede apagar.
 - Se apunta si salió de agua libre o de un banco de peces. El juego no lo dice, así que se deduce: tres peces de banco seguidos en el mismo sitio.
 - Se apuntan qué sale en cada sitio y los lanzamientos, capturas y escapes de cada zona según tu habilidad y el cebo.
+- Aviso de versión nueva: si alguien de tu hermandad o de tu grupo lleva una más nueva, sale un punto en el botón del minimapa y se dice cuál al pasar el ratón. Solo viaja el número de versión, entre jugadores, y se apaga en las opciones.
+- «Lo que viene»: lo primero de las opciones abre una ventana con la versión que tienes, la guía de la web, la dirección de las sugerencias y una lista corta de lo que estamos preparando.
 - `tests/test_share.py`.
 
 ### Cambiado

@@ -1,6 +1,8 @@
-## 0.14.0 (2026-12-25)
+## 0.14.0 (2026-12-28)
 
 ### Added
+- A dot on the minimap button when someone in your guild or group has a newer version. Turn it off in the options.
+- “What's coming”: first button in the options, with your version, the guide and where to send suggestions.
 - Share what you catch and help FishForever know what bites in each zone. Click the FishForever icon on the minimap, then **Share**: you get a link, paste it in your browser, see your fish on the map and decide whether to send them.
 - Only fish, spots, amounts and your Fishing skill are in the link. Your character's name is only sent if you choose to be on the ranking of the web page. Nothing about your account or realm, and the addon never sends anything by itself.
 - What you caught with earlier versions counts too.
@@ -10,9 +12,11 @@
 - New minimap icon, a hook with its worm that is easier to tell apart.
 - Everything is one click away: left-click the minimap icon to open your session, with buttons for zones, sharing, options and reset. Showing or hiding the floating button is now Shift + left-click.
 
-## 0.14.0 (2026-12-25)
+## 0.14.0 (2026-12-28)
 
 ### Añadido
+- Un punto en el botón del minimapa cuando alguien de tu hermandad o tu grupo lleva una versión más nueva. Se apaga en las opciones.
+- «Lo que viene»: el primer botón de las opciones, con tu versión, la guía y dónde pedir cosas.
 - Comparte lo que pescas y ayuda a FishForever a saber qué pica en cada zona. Haz clic en el icono de FishForever del minimapa y pulsa **Compartir**: te da un enlace, lo pegas en tu navegador, ves tus peces en el mapa y decides si los envías.
 - En el enlace solo van peces, sitios, cantidades y tu habilidad de pesca. El nombre de tu personaje solo se envía si eliges salir en el ranking de la web. Nada de tu cuenta ni tu reino, y el addon nunca envía nada por su cuenta.
 - Lo que pescaste con versiones anteriores también cuenta.
